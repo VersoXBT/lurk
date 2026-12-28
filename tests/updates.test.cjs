@@ -76,6 +76,20 @@ test("opt out blocks automatic checks, explicit check works and failures preserv
   assert.equal(f.count, 2);
 });
 
+test("Check now is honored during a concurrent cached or disabled automatic check", async () => {
+  for (const automatic of [false, true]) {
+    const f = fixture(automatic);
+    if (automatic) f.storage.releaseCheck = { time: Date.now(), version: "1.9.9", failed: false };
+    const [, one, two] = await Promise.all([f.check(), f.check(true), f.check(true)]);
+    assert.equal(f.count, 1);
+    assert.equal(one.available, "1.12.0");
+    assert.equal(two.available, one.available);
+  }
+  const first = fixture();
+  await Promise.all([first.check(), first.check(true), first.check()]);
+  assert.equal(first.count, 1);
+});
+
 test("no prompts for older, equal, draft, malformed, incomplete or prerelease builds", async () => {
   for (const data of [release("1.9.8"), release("1.9.9"), release("1.2.10"), release("1.12.0-beta"),
     release("evil.example"), release("2.0.0\n"), release("999999.0.0"),

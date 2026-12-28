@@ -6,13 +6,14 @@ A push to `main` updates the repository and demo. The extension only announces a
 
 ## Prepare the browser builds
 
-1. Choose a higher three-part numeric version. Update `extension/manifest.json`, `extension/settings.js` and the version links in index.html, tests/demo.py and README.md. Review the permissions, network destinations, public presets and asset licences.
+1. Choose a higher three-part numeric version. Update `extension/manifest.json`, `extension/settings.js`, the version links and asset query strings in `index.html`, and the release references in `tests/demo.py` and `README.md`. Review the permissions, network destinations, public presets and asset licences.
 2. Run `python tools/browser_targets.py` when changing the manifest or background dependencies. Commit the generated `browsers/firefox` and `browsers/opera` files with the changes. These files also let people install the source without Python.
 3. After changing a preset, run `python tools/demo_catalog.py` and review the generated public labels in `demo/catalog.js`. The demo index excludes wallet addresses.
-4. Run the commands below with Node 20+ and Python 3.10+. The packager checks the file list, browser overlays, quote addresses, preset digests, portrait sheet, permissions and packaged audio. Review the repository diff and inspect the ZIPs separately for personal data and secrets.
+4. Refresh the shared files in `demo/runtime/` from their matching paths in `extension/`, including `settings.js`. Only copy the files already used by the demo. Keep the full wallet indexes out of the demo.
+5. Run the commands below with Node 20.1+ and Python 3.10+. The packager checks the file list, browser overlays, quote addresses, preset digests, portrait sheet, permissions and packaged audio. Review the repository diff and inspect the ZIPs separately for personal data and secrets.
 
 ```sh
-node --test tests/bridge.test.cjs tests/settings.test.cjs tests/updates.test.cjs tests/presets.test.cjs tests/deployer-update.test.cjs
+node --test tests/bridge.test.cjs tests/settings.test.cjs tests/updates.test.cjs tests/presets.test.cjs tests/deployer-update.test.cjs tests/distribution.test.cjs
 python tools/demo_catalog.py --check
 python tools/package.py
 ```
@@ -23,6 +24,7 @@ The browser checks use temporary profiles and fixtures. Install the Python depen
 
 ```sh
 python tests/demo.py --browser BRAVE
+python tests/browser_feed.py --browser BRAVE --extension CHROMIUM_FOLDER
 python tests/browser_release.py --browser BRAVE --extension CHROMIUM_FOLDER
 python tests/browser_release.py --browser OPERA --extension OPERA_FOLDER
 python tests/browser_opera.py --browser OPERA --extension OPERA_FOLDER
@@ -42,7 +44,7 @@ Check Buy and Sell, menu previews, volume, the independent DEV and SIDES motion,
    | `lurk-firefox-X.Y.Z.zip` | Firefox temporary installation |
    | `SHA256SUMS.txt` | All three ZIPs |
 
-2. Verify the downloaded checksums. Confirm the release notes distinguish temporary Firefox installs from signed builds. Publish when ready.
+2. Verify the downloaded checksums and compare each ZIP's `README.md` and `PRIVACY.md` with the tagged commit. A later documentation change on `main` will only reach downloads in a new release. Confirm the release notes distinguish temporary Firefox installs from signed builds. Publish when ready.
 3. Check the [latest release endpoint](https://api.github.com/repos/VersoXBT/lurk/releases/latest) and the [installation guide](https://github.com/VersoXBT/lurk#install). Use **Help → Updates → Check now** in a previous Lurk build when available and confirm the notice. Verify **Up to date** in the new build.
 
 Automatic checks can take a day while the browser is in use. Users install updates manually. Publish a higher version for corrections.

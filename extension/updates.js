@@ -47,7 +47,8 @@
     const { automaticChecks = true, releaseCheck = {} } = await local.get(["automaticChecks", "releaseCheck"]);
     let { version, failed, time } = releaseCheck;
     const age = Date.now() - time;
-    if (manual || (automaticChecks && !(age >= 0 && age < day))) {
+    const requested = manual || (automaticChecks && !(age >= 0 && age < day));
+    if (requested) {
       try {
         version = await latest();
         failed = false;
@@ -61,13 +62,16 @@
     const available = newer(version);
     await api.action.setBadgeBackgroundColor({ color: "#465CDE" });
     await api.action.setBadgeText({ text: available ? "↑" : "" });
-    return { available: available ? version : "", failed: Boolean(failed), checked: Boolean(time) };
+    const result = { available: available ? version : "", failed: Boolean(failed), checked: Boolean(time) };
+    return { requested, result };
   }
 
   let pending;
   function refresh(manual) {
     if (!pending) pending = check(manual).finally(() => { pending = null; });
-    return pending;
+    // Check now can share an in-flight request, but a cached result from
+    // startup or another panel should not satisfy an explicit check.
+    return pending.then(({ requested, result }) => manual && !requested ? refresh(true) : result);
   }
 
   api.runtime.onMessage.addListener((message, sender, reply) => {

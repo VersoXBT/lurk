@@ -13,7 +13,9 @@
 
 **Deployer trades** use light blue for buys and orange for sells when the trader matches the deployer address for that token and chain. All other buys stay green and sells stay red. These colors work even with the deployer meter off.
 
-Both sides start with **Focus** and both position meters use **Flow**. Sound is on for new installations. Buys use **Default chime** and sells use **Player hit**. Set volume from 0% to 100% for each side. Saved choices still available in this version take priority. Retired effects and sounds use the new defaults. Each side has its own effect, duration from 0 to 3 seconds, and sound. Zero hides the visual. Choose whether to show the wallet avatar, name and trade amount. Live alerts respect reduced motion unless you opt into full animation.
+Both sides start with **Focus** and both position meters use **Flow**. Sound is on for new installations. Buys use **Default chime** and sells use **Player hit**. Lurk keeps your saved choices when available. Retired effects fall back to **Focus**. If a saved sound is unavailable, either side falls back to **Default chime**.
+
+Set the sound, volume (0–100%), effect and duration (0–3 seconds) separately for buys and sells. Zero seconds hides the visual. Choose whether to show the wallet avatar, name and trade amount. Live alerts respect reduced motion unless you opt into full animation.
 
 **Subtle** includes **Rise**, **Fade**, **Slide**, **Focus** and **Soft echo**. **Motion** adds **Liquid ink** on buys or **Blood spill** on sells, plus **Edge light**, **Glass wave** and **Fine scatter**. Green ▲ and red ▼ mark the side of the trade.
 

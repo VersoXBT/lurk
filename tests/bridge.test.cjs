@@ -12,12 +12,12 @@ const socketURL = "wss://eucalyptus-unified.axiom.trade/ws";
 const wallet = "P".repeat(42);
 const mint = "S".repeat(42);
 
-async function fixture(directory = { trackedWallets: [[wallet, "Demo", ""]] }) {
+async function fixture(directory = { trackedWallets: [[wallet, "Demo", ""]] }, fallback) {
   const document = new EventTarget();
   const location = new URL("https://axiom.trade/pulse");
   let time = Date.now();
   const timers = new Map();
-  const clock = { advance: ms => { time += ms; }, timers };
+  const clock = { now: () => time, advance: ms => { time += ms; }, timers };
   const window = {
     __AXIOM_DPL_ID__: "build-42",
     __WORKER_URLS__: { EUCALYPTUS_UNIFIED: "/assets/tracker.js?v=42" },
@@ -26,8 +26,9 @@ async function fixture(directory = { trackedWallets: [[wallet, "Demo", ""]] }) {
     WebSocket: class extends EventTarget {
       constructor(url) { super(); this.url = url; }
     },
-    async fetch() {
+    async fetch(url, options) {
       log.reads++;
+      if (options?.signal && fallback) return fallback(options.signal);
       return { ok: true, clone: () => ({ json: async () => directory }) };
     }
   };
@@ -35,7 +36,7 @@ async function fixture(directory = { trackedWallets: [[wallet, "Demo", ""]] }) {
   document.addEventListener("pulse-signals:state", e => { log.state = JSON.parse(e.detail); });
   document.addEventListener("pulse-signals:trades", e => log.trades.push(...JSON.parse(e.detail)));
   vm.runInNewContext(script, {
-    window, document, URL, Event, CustomEvent, location, HTMLElement: EventTarget, requestAnimationFrame: setImmediate,
+    window, document, URL, Event, CustomEvent, location, AbortController, HTMLElement: EventTarget, requestAnimationFrame: setImmediate,
     Date: class extends Date { static now() { return time; } },
     setTimeout: (fn, ms) => { timers.set(fn, ms); return fn; }, clearTimeout: fn => timers.delete(fn)
   });
@@ -133,12 +134,48 @@ test("trade colors follow chain and mint without the meter, including identity c
   assert.equal(log.reads, 1);
 });
 
-function frame(side) {
+function frame(side, at = Date.now()) {
   const row = Array(44).fill(null);
-  row.splice(0, 7, 1, Date.now(), wallet, String(side).repeat(84), side, mint, mint);
+  row.splice(0, 7, 1, at, wallet, String(side).repeat(84), side, mint, mint);
   row[11] = 1.25;
   return { kind: "frame", text: JSON.stringify([8, [row]]) };
 }
+
+test("a rate-limited refresh still delivers the triggering fill for a cached wallet once", async () => {
+  const { window, log, clock } = await fixture(undefined, () => ({
+    ok: false, status: 429, headers: { get: () => "30" }
+  }));
+  const worker = new window.SharedWorker(workerPath, "eucalyptus-unified");
+  clock.advance(61000);
+  message(worker.port, frame(2, clock.now()));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(log.state.chains[0].error, "rate");
+  message(worker.port, frame(4, clock.now()));
+  assert.equal(log.reads, 2);
+  assert.deepEqual(log.trades.map(t => t.side), ["buy", "sell"]);
+  await window.fetch("https://sol-api1.axiom.trade/tracked-wallets");
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(log.trades.length, 2);
+});
+
+test("a newer tracker list unblocks trades while an older refresh is outstanding", async () => {
+  let finish;
+  const directory = { trackedWallets: [[wallet, "Before", ""]] };
+  const { window, log, clock } = await fixture(directory, () => new Promise(resolve => { finish = resolve; }));
+  const worker = new window.SharedWorker(workerPath, "eucalyptus-unified");
+  clock.advance(61000);
+  message(worker.port, frame(2, clock.now()));
+  assert.equal(log.trades.length, 0);
+  directory.trackedWallets[0][1] = "After";
+  await window.fetch("https://sol-api1.axiom.trade/tracked-wallets");
+  await new Promise(resolve => setImmediate(resolve));
+  message(worker.port, frame(4, clock.now()));
+  finish({ ok: true, json: async () => ({ trackedWallets: [] }) });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(log.state.chains[0].count, 1);
+  assert.equal(log.reads, 3);
+  assert.deepEqual(log.trades.map(t => [t.side, t.name]), [["buy", "After"], ["sell", "After"]]);
+});
 
 test("only the dedicated KOL group enables portraits, including after moving a wallet", async () => {
   const directory = {

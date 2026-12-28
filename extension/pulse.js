@@ -170,6 +170,13 @@
       const fill = [trade.chain, trade.signature, trade.token, trade.side].join("|");
       const id = group ? "group|" + fill : [fill, trade.wallet, trade.leg, trade.outer].join("|");
       if (seen.has(id) || seen.has((group ? "tracker|" : "group|") + fill)) continue;
+      // The two Solana streams number instructions differently. Keep the
+      // first stream for this wallet and swap, including its distinct legs.
+      if (!group && trade.chain === "sol" && (trade.stream === 0 || trade.stream === 8)) {
+        const prefix = "stream|" + fill + "|" + trade.wallet + "|";
+        if (seen.has(prefix + (trade.stream === 0 ? 8 : 0))) continue;
+        if (!seen.has(prefix + trade.stream)) seen.set(prefix + trade.stream, now);
+      }
       seen.set(id, now);
       if (!group && !seen.has("tracker|" + fill)) seen.set("tracker|" + fill, now);
       while (seen.size > 8192) seen.delete(seen.keys().next().value);
@@ -198,10 +205,41 @@
     return false;
   }
 
-  function isVisible(row) {
+  function isVisible(row, clips) {
     const bounds = row.getBoundingClientRect();
-    return bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 && bounds.top < innerHeight &&
-      bounds.right > 0 && bounds.left < innerWidth;
+    let left = Math.max(0, bounds.left), right = Math.min(innerWidth, bounds.right);
+    let top = Math.max(0, bounds.top), bottom = Math.min(innerHeight, bounds.bottom);
+    if (right <= left || bottom <= top || getComputedStyle(row).visibility !== "visible") return false;
+    // A virtual row may be inside the window but outside its scrollport.
+    // The common case needs just one hit test. A partially clipped row or
+    // a menu over its center still counts if any of the row remains visible.
+    if (row.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2))) return true;
+    for (let node = row.parentElement; node && node !== document.documentElement; node = node.parentElement) {
+      if (!clips.has(node)) {
+        const style = getComputedStyle(node);
+        const x = style.overflowX !== "visible", y = style.overflowY !== "visible";
+        let clip = null;
+        if (x || y) {
+          // The border and scrollbars are outside the scrollable viewport.
+          const rect = node.getBoundingClientRect();
+          const left = rect.left + node.clientLeft, top = rect.top + node.clientTop;
+          clip = { x, y, left, top, right: left + node.clientWidth, bottom: top + node.clientHeight };
+        }
+        clips.set(node, clip);
+      }
+      const clip = clips.get(node);
+      if (!clip) continue;
+      if (clip.x) {
+        left = Math.max(left, clip.left);
+        right = Math.min(right, clip.right);
+      }
+      if (clip.y) {
+        top = Math.max(top, clip.top);
+        bottom = Math.min(bottom, clip.bottom);
+      }
+      if (right <= left || bottom <= top) return false;
+    }
+    return true;
   }
 
   function colorTrade(layer, identity) {
@@ -400,6 +438,7 @@
     let cards;
     let retryCards = false;
     const visible = new Map();
+    const clips = new Map();
     const winners = new Map();
     let newest;
     for (const [id, entry] of pending) {
@@ -409,7 +448,7 @@
       let shown = false;
       for (const row of cards.get(trade.token) ?? []) {
         if (!sameChain(row, trade)) continue;
-        if (!visible.has(row)) visible.set(row, isVisible(row));
+        if (!visible.has(row)) visible.set(row, isVisible(row, clips));
         if (!visible.get(row)) continue;
         shown = true;
         if (trade.timestamp < (activeBadges.get(row)?.time ?? 0)) continue;

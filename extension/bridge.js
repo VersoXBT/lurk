@@ -138,6 +138,12 @@
       list.wallets = wallets;
       membership++;
     }
+    // A newer list from Axiom can finish before our fallback GET. Release
+    // its lock now so fills arriving after this flush do not get stranded.
+    if (list.controller && revision > list.refreshRevision) {
+      list.controller.abort();
+      list.controller = null;
+    }
     list.applied = revision;
     list.updated = Date.now();
     list.error = "";
@@ -183,6 +189,9 @@
     if (!list) return;
     clearTimeout(list.timer);
     list.error = "rate";
+    // During backoff we already match incoming fills against the last list.
+    // Include the batch that triggered this refresh, subject to the same age check.
+    if (list.wallets && list.buffer.length) deliver(list.buffer.splice(0), list);
     list.timer = setTimeout(() => refresh(chain, list), Math.min(2147483647, deadline - Date.now() + 300));
     announce();
   }
@@ -252,6 +261,7 @@
     list.controller = controller;
     list.attempt = Date.now();
     const revision = ++list.revision;
+    list.refreshRevision = revision;
     const previousSuccess = list.applied;
     let error = "network";
     try {
@@ -367,7 +377,7 @@
       const leg = Number.isSafeInteger(row[30]) ? row[30] : "";
       const outer = envelope[0] === 0 && Number.isSafeInteger(row[31]) ? row[31] : "";
       batch.push({
-        chain, wallet: normalize(wallet, chain), token: normalize(token, chain),
+        chain, stream: envelope[0], wallet: normalize(wallet, chain), token: normalize(token, chain),
         pair: typeof pair === "string" && address.test(pair) ? normalize(pair, chain) : "", signature, side, leg, outer,
         amount: Number.isFinite(row[11]) ? Math.abs(row[11]) : null, timestamp, arrived: Date.now()
       });

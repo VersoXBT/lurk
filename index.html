@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+  <title>Lurk · Wallet alerts for Axiom Pulse</title>
+  <meta name="author" content="Vibed by @0xVerso">
+  <meta name="twitter:creator" content="@0xVerso">
+  <meta name="description" content="See buys and sells from tracked wallets on Axiom Pulse token cards. Try the interactive demo with fictional trades, then install the extension in Chrome, Brave, Firefox or Opera.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://versoxbt.github.io/lurk/">
+  <meta property="og:title" content="Lurk for Axiom">
+  <meta property="og:description" content="See tracked trades on Solana token cards. Try KOL and deployer presets and spot original launches and vamps.">
+  <meta property="og:image" content="https://versoxbt.github.io/lurk/demo/preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="Simulated Pulse feed with launch markers and a buy alert">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://versoxbt.github.io/lurk/demo/preview.png">
+  <meta name="theme-color" content="#0a0b10">
+  <link rel="canonical" href="https://versoxbt.github.io/lurk/">
+  <link rel="icon" href="demo/runtime/icons/brand.svg?v=1250" type="image/svg+xml">
+  <link rel="stylesheet" href="demo/runtime/signal.css?v=1250">
+  <link rel="stylesheet" href="demo/runtime/cards.css?v=1250">
+  <link rel="stylesheet" href="demo/demo.css?v=1250">
+  <script defer src="demo/runtime/settings.js?v=1250"></script>
+  <script defer src="demo/runtime/messages.js?v=1250"></script>
+  <script defer src="demo/runtime/audio.js?v=1250"></script>
+  <script defer src="demo/runtime/badge.js?v=1250"></script>
+  <script defer src="demo/runtime/quote-icons.js?v=1250"></script>
+  <script defer src="demo/preview-audio.js?v=1250"></script>
+  <script defer src="demo/catalog.js?v=1250"></script>
+  <script defer src="demo/kol-icons.js?v=1250"></script>
+  <script defer src="demo/picker.js?v=1250"></script>
+  <script defer src="demo/runtime/dev-meter.js?v=1250"></script>
+  <script defer src="demo/feed.js?v=1250"></script>
+  <script defer src="demo/directory.js?v=1250"></script>
+  <script defer src="demo/demo.js?v=1250"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#demo">Skip to interactive demo</a>
+  <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="search" viewBox="0 0 24 24"><circle r="7.5" cx="10" cy="10"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M5 4v10a4 4 0 0 0 4 4h11m-5-5 5 5-5 5"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .65A11.6 11.6 0 0 0 8.33 23.26c.58.11.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.53-1.36-1.3-1.72-1.3-1.72-1.05-.73.08-.71.08-.71 1.17.08 1.78 1.21 1.78 1.21 1.04 1.79 2.71 1.27 3.37.97.11-.76.41-1.27.74-1.56-2.58-.3-5.29-1.29-5.29-5.74 0-1.27.46-2.3 1.2-3.11-.12-.29-.52-1.47.12-3.07 0 0 .99-.32 3.2 1.2a11.2 11.2 0 0 1 5.82 0c2.21-1.52 3.2-1.2 3.2-1.2.64 1.6.24 2.78.12 3.07a4.48 4.48 0 0 1 1.2 3.11c0 4.46-2.71 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .65Z"/></symbol>
+    <symbol id="sol-mark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3h18l-4 5H1zm-4 7h18l4 5H5zm4 7h18l-4 5H1z"/></symbol>
+    <symbol id="leaf" viewBox="0 0 24 24"><path d="M4 21C6 14 11 9 18 5M5 17C3 6 14 3 21 3L19 9L14 11h4q-3 7-13 6Z"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m10 6 3-3a5 5 0 0 1 8 8l-4 4m-3 3-3 3a5 5 0 0 1-8-8l4-4m1 7 8-8"/></symbol>
+    <symbol id="web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+    <symbol id="chef" viewBox="0 0 24 24"><path d="M6 16v-3C1 13 1 5 7 5q5-6 10 0c6 0 6 8 1 8v3zM6 20h12"/></symbol>
+    <symbol id="crown" viewBox="0 0 24 24"><path d="M2 6l6 5 4-8 4 8 6-5-2 13H4Z"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="zap" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M13 1 3 14h8l-1 9 11-14h-8z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4ZM16 9q3 3 0 6m3-9q5 6 0 12"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Zm13 1 4 4m0-4-4 4"/></symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M1 12h5l4-9 4 18 3-9h6"/></symbol>
+    <symbol id="tune" viewBox="0 0 24 24"><path d="M6 2v3m0 7v10M18 2v10m0 7v3"/><circle cx="6" cy="8" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="trend" viewBox="0 0 24 24"><path d="M12 5 20 19H4Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-5"/></symbol>
+    <symbol id="replay" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.6 8.6 0 1 1 .6 6"/></symbol>
+    <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></symbol>
+    <symbol id="resume-icon" viewBox="0 0 24 24"><path d="M7 4v16l12-8Z" fill="currentColor"/></symbol>
+    <symbol id="holder" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.3"/><path d="M2.5 20v-2.5a6.5 5 0 0 1 13 0V20M16 4a3 3 0 0 1 0 6m2 3q4 1 3.5 6"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="wallet" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h13v3H5a2 2 0 0 1-2-2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2M21 12h-5a2 2 0 0 0 0 4h5"/></symbol>
+    <symbol id="position" viewBox="0 0 24 24"><path d="M4 20V10m5 10V3m6 17V8m5 12v-5" stroke-width="3"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M11 3c1.5 7 2.8 8.4 9 10-6.2 1.6-7.5 3-9 10-1.5-7-2.8-8.4-9-10 6.2-1.6 7.5-3 9-10ZM19 1v6m-3-3h6"/></symbol>
+  </svg>
+  <header>
+    <nav aria-label="Main">
+      <div class="wordmark">
+        <a class="brand" href="#top"><img src="demo/runtime/icons/brand.svg?v=1250" alt="" width="43" height="43">Lurk</a>
+        <a class="credit" href="https://x.com/0xVerso" target="_blank" rel="noopener noreferrer">Vibed by <strong>@0xVerso</strong></a>
+      </div>
+      <a class="nav-link" href="#demo">Demo</a>
+      <a class="nav-link" href="#preview">Wallet presets</a>
+      <a class="nav-link" href="#privacy">Privacy</a>
+      <a href="https://github.com/VersoXBT/lurk" class="source"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+      <a class="get" id="zip" href="https://github.com/VersoXBT/lurk#install"><svg aria-hidden="true"><use href="#download"/></svg>Get extension</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="headline">
+      <div class="lead">
+        <h1 id="headline">Wallet alerts for <em>Axiom Pulse</em></h1>
+        <p>See who bought or sold, right on the Solana token card.</p>
+      </div>
+      <div class="signal-art" aria-hidden="true"><div><img src="demo/runtime/icons/brand.svg?v=1250" alt=""></div></div>
+    </section>
+    <section id="demo" aria-label="Interactive demo">
+      <div class="demo-title">
+        <h2>Interactive demo</h2><a class="preview-link" href="https://github.com/VersoXBT/lurk/releases/tag/v1.25.0" aria-label="Read release notes for v1.25.0">v1.25.0 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <span class="safety"><svg aria-hidden="true"><use href="#lock"/></svg>No login required</span>
+        <span class="sim"><i></i><span id="feed-status">Simulated trades</span></span>
+        <button type="button" class="pause" id="pause" aria-label="Pause feed" title="Pause feed" aria-controls="rows">
+          <svg aria-hidden="true"><use href="#pause-icon"/></svg>
+        </button>
+      </div>
+      <div class="workspace">
+        <section class="feed panel" aria-label="Simulated Pulse feed">
+          <div class="rows" id="rows" aria-live="off"></div>
+          <div class="hint">
+            <button type="button" data-example="repeat" class="legend" title="Replay the first copy" aria-label="Replay the New, Original and Vamped launch markers">
+              <span><span data-apfx-mark="new" aria-hidden="true"><i></i></span>New</span>
+              <span><span data-apfx-mark="original" aria-hidden="true"><i></i></span>Original</span>
+              <span><span data-apfx-mark="vamp" aria-hidden="true"><i></i></span>Vamped</span>
+              <svg aria-hidden="true"><use href="#replay"/></svg>
+            </button>
+            <span id="result" aria-atomic="true">Select a card or play an alert.</span>
+          </div>
+        </section>
+        <section class="panel controls" aria-label="Alert controls">
+          <div class="bar"><h3><svg aria-hidden="true"><use href="#tune"/></svg>Try an alert</h3>
+            <button type="button" class="audio" aria-pressed="true" id="audio" title="Toggle sound for simulated trades"><svg aria-hidden="true"><use href="#sound"/></svg><span>Sound on</span></button>
+          </div>
+          <div class="editor">
+            <div class="sides" role="group" aria-label="Trade side">
+              <button type="button" id="buy" aria-pressed="true"><svg aria-hidden="true"><use href="#trend"/></svg>Buy</button>
+              <button type="button" id="sell" aria-pressed="false"><svg aria-hidden="true"><use href="#trend"/></svg>Sell</button>
+            </div>
+            <div class="traders" role="group" aria-label="Trade source">
+              <button type="button" data-source="wallet" aria-pressed="true"><svg aria-hidden="true"><use href="#wallet"/></svg>Wallet</button>
+              <button type="button" data-source="developer" aria-pressed="false"><svg aria-hidden="true"><use href="#code"/></svg>Deployer</button>
+              <button type="button" id="find-wallet" title="Search wallet presets" aria-label="Search wallet presets" aria-controls="wallet-search"><svg aria-hidden="true"><use href="#search"/></svg></button>
+            </div>
+            <div class="profiles">
+              <div id="examples" role="group" aria-label="Choose a sample KOL"></div>
+              <button type="button" id="clear-profile" title="Return to sample wallets" aria-label="Return to sample wallets" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+            </div>
+            <div class="field">
+              <label for="animation">Animation <span id="counter"></span></label>
+              <div class="combo">
+                <button type="button" id="prev" aria-label="Previous animation"><svg aria-hidden="true"><use href="#down"/></svg></button>
+                <div class="select"><select id="animation"></select><svg aria-hidden="true"><use href="#down"/></svg></div>
+                <button type="button" id="next" aria-label="Next animation"><svg aria-hidden="true"><use href="#down"/></svg></button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="cue-label"><label for="cue">Sound</label>
+                <label for="cue-file" title="Choose a local audio file"><span id="cue-hint" role="status">Upload · first 3 s</span></label>
+              </div>
+              <div class="combo">
+                <div class="select"><select id="cue"></select><svg aria-hidden="true"><use href="#down"/></svg></div>
+                <button type="button" id="sample-seq" aria-pressed="false" aria-label="Preview four alerts" title="Preview four alerts">×4</button>
+                <button type="button" id="cue-upload" aria-label="Choose local audio, first 3 seconds" title="Choose audio · first 3 seconds · up to 24 MB · local only">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+                </button>
+                <button type="button" id="cue-remove" aria-label="Remove custom sound" title="Remove custom sound" hidden>
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>
+                </button>
+                <input id="cue-file" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac" hidden>
+              </div>
+            </div>
+            <div class="ranges">
+              <div class="field slider">
+                <label for="duration">Duration <output for="duration" id="duration-value">2 s</output></label>
+                <input id="duration" type="range" min="0.5" max="3" step="0.1" value="2">
+              </div>
+              <div class="field slider">
+                <label for="volume">Volume <output for="volume" id="volume-value">100%</output></label>
+                <input id="volume" type="range" min="0" max="100" step="1" value="100">
+              </div>
+            </div>
+            <div class="play-control">
+              <p class="motion-note" id="motion-note">Reduced motion is on. Play runs one animation.</p>
+              <button type="button" class="play" id="play" aria-controls="rows">
+                <svg aria-hidden="true"><use href="#resume-icon"/></svg><span id="play-label">Play buy alert</span>
+                <span id="play-progress" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="launch-note">
+        <svg aria-hidden="true"><use href="#spark"/></svg>
+        <span><b>Spot a copy.</b> When a launch reuses a post, the first token’s blue N flips to a gold star. The copy gets a red sword.</span>
+        <button type="button" id="replay-pair"><svg aria-hidden="true"><use href="#replay"/></svg>Replay</button>
+      </div>
+      <noscript>Enable JavaScript to run the simulated feed.</noscript>
+      <p class="browser-note">Desktop only. Chrome, Brave, Opera and temporary installs on Firefox. <a href="https://github.com/VersoXBT/lurk#install-with-an-agent">Install with Claude or GPT <span aria-hidden="true">↗</span></a></p>
+    </section>
+    <section id="preview" class="block split" aria-labelledby="preset-title">
+      <div class="preset-copy">
+        <p class="kicker"><svg aria-hidden="true"><use href="#folder"/></svg>Wallet presets</p>
+        <h2 id="preset-title">Choose who to track.</h2>
+        <p>Try an alert from any wallet here. In the extension, review a preset before adding it to your Axiom tracker.</p>
+        <div class="preset-item">
+          <div class="stack" aria-hidden="true"><i data-profile="0" class="profile-pic"></i><i data-profile="1" class="profile-pic"></i><i data-profile="2" class="profile-pic"></i></div>
+          <div><h3>369 KOL wallets</h3><p>Profiles from Axiom, FOMO and Pump.fun. Mute individual wallets at any time.</p></div>
+        </div>
+        <div class="preset-item">
+          <div class="dev-icon"><svg aria-hidden="true"><use href="#code"/></svg></div>
+          <div><h3>45 deployer wallets <span>+ 119 side wallets</span></h3><p>DEV and SIDES estimate how much of the initial buys remains. Early trades and transfers can suggest a link between wallets. They don’t prove shared ownership.</p></div>
+        </div>
+        <p class="note">Your existing names and folders stay intact. Open your group’s Activity panel in Axiom to see group trades too.</p>
+      </div>
+      <div class="wallet-preview" role="region" aria-label="Try a preset wallet">
+        <div class="list-title"><b>Wallet List</b><span><svg aria-hidden="true"><use href="#sol-mark"/></svg>Solana</span></div>
+        <div class="search-box">
+          <svg aria-hidden="true"><use href="#search"/></svg>
+          <input id="wallet-search" type="search" maxlength="48" placeholder="Search wallets by name" aria-label="Search preset wallets by name" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="catalog" id="directory"></div>
+        <div class="directory-footer"><span id="wallet-count" role="status"></span><a href="#demo">Back to demo <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+      </div>
+    </section>
+    <section id="privacy" class="block split" aria-labelledby="privacy-title">
+      <div>
+        <p class="kicker"><svg aria-hidden="true"><use href="#lock"/></svg>Privacy</p>
+        <h2 id="privacy-title">Free. No telemetry.</h2>
+        <a class="release" href="https://github.com/VersoXBT/lurk/blob/main/PRIVACY.md">Read the privacy policy <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div>
+        <p>Lurk reads token cards, tracked wallets and visible group trades in your browser. It uses your Axiom session to check trade history and only changes your tracker after you confirm.</p>
+        <p>Settings stay on your device. The extension never asks for private keys, reads your portfolio balance or places trades. You can turn off GitHub update checks in Help.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>Independent project. Unaffiliated with Axiom.</span>
+    <a class="credit" href="https://x.com/0xVerso" target="_blank" rel="noopener noreferrer">Vibed by <strong>@0xVerso</strong></a>
+    <div><a href="https://github.com/VersoXBT/lurk">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a href="https://github.com/VersoXBT/lurk/issues">Feedback <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+  </footer>
+</body>
+</html>

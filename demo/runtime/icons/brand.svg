@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="178 184 882 882" width="128" height="128" role="img" aria-label="Lurk">
+  <path fill="#03040b" d="M249 679 318 492 861 403 992 556V597L930 722 454 840 246 710Z"/>
+  <g fill="#fff" stroke="#03040b" stroke-width="12" stroke-linejoin="round" paint-order="stroke">
+    <path d="M249 679C245 655 242 632 242 608C242 402 431 223 641 223C830 223 993 366 1020 557C734 504 503 550 249 679Z"/>
+    <path d="M218 703C535 771 708 724 992 596C1007 821 827 1027 603 1027C416 1027 260 890 218 703Z"/>
+  </g>
+  <circle fill="#006aff" cx="627" cy="635" r="67"/>
+</svg>

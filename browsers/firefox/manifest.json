@@ -1,0 +1,106 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_title__",
+  "version": "1.25.0",
+  "author": "@0xVerso",
+  "homepage_url": "https://github.com/VersoXBT/lurk",
+  "default_locale": "en",
+  "description": "__MSG_description__",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Lurk",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "background": {
+    "page": "background.html",
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://axiom.trade/*"
+      ],
+      "js": [
+        "group-feed.js",
+        "bridge.js",
+        "card-meta.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://axiom.trade/*"
+      ],
+      "js": [
+        "settings.js",
+        "portraits.js",
+        "kol-icons.js",
+        "badge.js",
+        "quote-icons.js",
+        "dev-meter.js",
+        "cards.js",
+        "preset-tab.js",
+        "pulse.js"
+      ],
+      "css": [
+        "signal.css",
+        "cards.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "motion/spill-buy.webp",
+        "motion/spill-sell.webp",
+        "motion/scatter-buy.webp",
+        "motion/scatter-sell.webp",
+        "presets/solana/portraits.webp"
+      ],
+      "matches": [
+        "https://axiom.trade/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'self' https://api.github.com/repos/VersoXBT/lurk/releases/latest; media-src 'self'; base-uri 'none'"
+  },
+  "sidebar_action": {
+    "default_panel": "popup.html?panel=1",
+    "default_title": "Lurk",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    },
+    "open_at_install": false
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "pulse-signals@versoxbt.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "websiteContent"
+        ]
+      }
+    }
+  }
+}

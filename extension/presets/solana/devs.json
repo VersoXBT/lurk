@@ -1,0 +1,1110 @@
+{
+  "id": "devs-sol",
+  "chain": "sol",
+  "group": "Lurk Deployers",
+  "entries": [
+    {
+      "chain": "sol",
+      "address": "bwamJzztZsepfkteWRChggmXuiiCQvpLqPietdNfSXa",
+      "name": "bwam",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "AMRsSeU5JpqwQWJGNLMpZzRCZSFEwYQYbMnms3dD4311",
+      "name": "j7-dev[2]",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "5XKdcj4APQy2xhFYm7UsjsCazQQVgY8AvnmLfAsUw38W",
+      "name": "j7-dev[2]-side[1]",
+      "emoji": "🔹",
+      "parent": "AMRsSeU5JpqwQWJGNLMpZzRCZSFEwYQYbMnms3dD4311"
+    },
+    {
+      "chain": "sol",
+      "address": "7hKrNj5NbxLonAjWBa97ZJa6VLxh8jR4PvfgoezK7e4q",
+      "name": "j7-dev[2]-side[2]",
+      "emoji": "🔹",
+      "parent": "AMRsSeU5JpqwQWJGNLMpZzRCZSFEwYQYbMnms3dD4311"
+    },
+    {
+      "chain": "sol",
+      "address": "HJfS42uQJgteQU7FueyWfDZ8rcjnjLs4Ye397ZqsjvbS",
+      "name": "j7-dev[2]-side[3]",
+      "emoji": "🔹",
+      "parent": "AMRsSeU5JpqwQWJGNLMpZzRCZSFEwYQYbMnms3dD4311"
+    },
+    {
+      "chain": "sol",
+      "address": "2XZycmQxaEBr2n6xZpkxtv5PMtapZKU9bpAZsTA72pJR",
+      "name": "2XZy",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "GJLFJjqoixrpdQNhYEPqyv7LNMLT345uxa4BHGUgZFST",
+      "name": "2XZy-side[1]",
+      "emoji": "🔹",
+      "parent": "2XZycmQxaEBr2n6xZpkxtv5PMtapZKU9bpAZsTA72pJR"
+    },
+    {
+      "chain": "sol",
+      "address": "7rRB4pFAd9QzNPX7QWCQAvaDRY6nwiYqoCCYYD3f9gCS",
+      "name": "2XZy-side[2]",
+      "emoji": "🔹",
+      "parent": "2XZycmQxaEBr2n6xZpkxtv5PMtapZKU9bpAZsTA72pJR"
+    },
+    {
+      "chain": "sol",
+      "address": "EEBpHEGEpkzQVn1kfuGvSPBHV7czf28JsCy4MSAsvj3n",
+      "name": "2XZy-side[3]",
+      "emoji": "🔹",
+      "parent": "2XZycmQxaEBr2n6xZpkxtv5PMtapZKU9bpAZsTA72pJR"
+    },
+    {
+      "chain": "sol",
+      "address": "EBx24uAPtaS1SvHwRhKEktSgzaXdiVEyHuSVpAMVwrcD",
+      "name": "karido",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "gVDXhoGbePACvSqN7CZBtQXFW9eyJwsgudPEwSydAkx",
+      "name": "esoteric",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "4xY9T1Q7foJzJsJ6YZDSsfp9zkzeZsXnxd45SixduMmr",
+      "name": "zeropnl",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "8mCbNiwoxTvjzTyboFFHaysDeG7Fg4cgPiUzuVZtuT6R",
+      "name": "Jinsh3n",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "FTuqW6J148wdknkPvm2EVSJ1EFt4aDhjAYzv6rdjuCRi",
+      "name": "Gerald",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "whamNNP9tHoxLg92yHvJPdYhghEoCg1qYTsh5a2oLbx",
+      "name": "wham",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "866SrsMfwKsErATZDCLAPbxH3NuqjKn7zQ1xXMqixoz1",
+      "name": "bondor",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "Cv4iKTEkmjBcSTURuU2pXDca3JMcYH9EJw5DAstcqyy7",
+      "name": "bondor-side[1]",
+      "emoji": "🔹",
+      "parent": "866SrsMfwKsErATZDCLAPbxH3NuqjKn7zQ1xXMqixoz1"
+    },
+    {
+      "chain": "sol",
+      "address": "5aHdG9QWaQjjfU3Tz6CD62BB59h4hxPjyZNmP2AUXQ6b",
+      "name": "bondor-side[2]",
+      "emoji": "🔹",
+      "parent": "866SrsMfwKsErATZDCLAPbxH3NuqjKn7zQ1xXMqixoz1"
+    },
+    {
+      "chain": "sol",
+      "address": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
+      "name": "hubz",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "4KwZbguxRAMsBpvxjYioDeFkhUAmbP25pazdtNtdEjMt",
+      "name": "hubz-side[1]",
+      "emoji": "🔹",
+      "parent": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL"
+    },
+    {
+      "chain": "sol",
+      "address": "4cRwQWRfYBKbrLQwLP9SocHBiamFdRsxWxgqGxG92yDf",
+      "name": "hubz-side[2]",
+      "emoji": "🔹",
+      "parent": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL"
+    },
+    {
+      "chain": "sol",
+      "address": "Pricn8WU1moBgx3B5tV3rP5hs3bgYvkeHsZ3AWiutiN",
+      "name": "hubz-side[3]",
+      "emoji": "🔹",
+      "parent": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL"
+    },
+    {
+      "chain": "sol",
+      "address": "B32QbbdDAyhvUQzjcaM5j6ZVKwjCxAwGH5Xgvb9SJqnC",
+      "name": "kaeden",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "5KhMUK6yK6FtDkXVmS5Tdy3Jnkd8yuRuUKWQKmGua1WV",
+      "name": "5KhM",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "5SW7p56x22LKj8gYcE8DVVd1S59UJUGR9jKq2PFdKiKg",
+      "name": "coold",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "4ctgBoNaMRZN1J31BHDFCXJuWwXFVRTbzt3cuco2wVgk",
+      "name": "coold-side[1]",
+      "emoji": "🔹",
+      "parent": "5SW7p56x22LKj8gYcE8DVVd1S59UJUGR9jKq2PFdKiKg"
+    },
+    {
+      "chain": "sol",
+      "address": "4jXB4xiKotyJurj2ydyKzACDNdekR5vjPuZpVRWonDav",
+      "name": "coold-side[2]",
+      "emoji": "🔹",
+      "parent": "5SW7p56x22LKj8gYcE8DVVd1S59UJUGR9jKq2PFdKiKg"
+    },
+    {
+      "chain": "sol",
+      "address": "gQYKAa5mZ7HdqAohUYRonocV4GBdkMXehHwCVaUE81L",
+      "name": "coold-side[3]",
+      "emoji": "🔹",
+      "parent": "5SW7p56x22LKj8gYcE8DVVd1S59UJUGR9jKq2PFdKiKg"
+    },
+    {
+      "chain": "sol",
+      "address": "7SDUoSco8xt4kBmbWDipuaNLMBMXRZd4hmnnpMmGGi2d",
+      "name": "coold-side[4]",
+      "emoji": "🔹",
+      "parent": "5SW7p56x22LKj8gYcE8DVVd1S59UJUGR9jKq2PFdKiKg"
+    },
+    {
+      "chain": "sol",
+      "address": "81CYKBvd2AiPCPm5zHReDukXwYqDr4NS9ZesdGNCzYp1",
+      "name": "coold-side[5]",
+      "emoji": "🔹",
+      "parent": "5SW7p56x22LKj8gYcE8DVVd1S59UJUGR9jKq2PFdKiKg"
+    },
+    {
+      "chain": "sol",
+      "address": "HpKUzxQetUfbEMRRt96HfGZ5w1MjqYaQkhZaLyxDooDW",
+      "name": "box",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "55msLm128tQdXLXCXLxd756H9SaCo7wPpdetEioe7D8d",
+      "name": "box-side[1]",
+      "emoji": "🔹",
+      "parent": "HpKUzxQetUfbEMRRt96HfGZ5w1MjqYaQkhZaLyxDooDW"
+    },
+    {
+      "chain": "sol",
+      "address": "CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o",
+      "name": "Cented-main",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "8YcbyX92UHTU23HZv3ccP9o13qibErQkKaUjoxqxd7SJ",
+      "name": "Cented-dev",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "BddzswyZNG5H59UeZQfJ8iqUUEHmCLEWex4AdDeXHGKm",
+      "name": "Cented-side[1]",
+      "emoji": "🔹",
+      "parent": "8YcbyX92UHTU23HZv3ccP9o13qibErQkKaUjoxqxd7SJ"
+    },
+    {
+      "chain": "sol",
+      "address": "5fMFE7rb8wSgfuq2GwVu4PDVhYQHKX1zHvY53SCuCBf6",
+      "name": "Cented-side[2]",
+      "emoji": "🔹",
+      "parent": "8YcbyX92UHTU23HZv3ccP9o13qibErQkKaUjoxqxd7SJ"
+    },
+    {
+      "chain": "sol",
+      "address": "EUA3BRvTAWPKEcxhm7tCEppuNoevSBMCfKLaXAiAPNKA",
+      "name": "aspect",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "9pkJqJLtefuna3GLtKZyF5DBWwEGUdxZUSGCmf5jZhA9",
+      "name": "9pk",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "EJCKi9Kg2RhJkRReDFLBmW8dEheLtEgnA1f5PWGT1Eqd",
+      "name": "honest",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "AMckG4A3HcF5yTX4xhoiHT3vaVxGnqFjaEbLj2XSN52s",
+      "name": "j7guy",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "7kGAXsa7n1qN2FuNoJAGmzebmN9KqqLAHcwj7gvoekKk",
+      "name": "devr",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn",
+      "name": "mario",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "78N177fzNJpp8pG49xDv1efYcTMSzo9tPTKEA9mAVkh2",
+      "name": "Sheep",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "3At9KLrEE8bFBfD7fxRQnM6fBdqs8wYQuu5tjHJJUS5e",
+      "name": "Main Character",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "5htGpHK2oV9g2BcDqLdRBqjCLdy8mc3fsESfR5DU73eM",
+      "name": "Zeeko",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "EqiFgyNw6kgrmYstWyrP8VjKhka7XEmKTZzHSmwpr1Zb",
+      "name": "ban",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa",
+      "name": "alphafinder",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "48CKHCY1S9AAxSANDfJXYgMbg3PDYLbjnQwbfz9w8hrR",
+      "name": "ulke12",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "GeUnv1jmtviRbR7Gu1JnXSGkUMUgFVBHuEVQVpTaUX1W",
+      "name": "Gladey",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "4HXb7ivgvjbHC3TBesmmD9LovH8tmTv9DZsq12GMvEpU",
+      "name": "peta",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "DWHEZ8JnfGtud25Gjhn3MndpTMshNEd12WMu2ciCa7ri",
+      "name": "DWHE",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "Gd7TodG8WZ1YqT3L34amqCQ5jdpW8Xit9ctBPWM6f8BM",
+      "name": "chillmigratoor",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "6vXpuTHoFeiAoHjicCgkCHJfRxocWA5CaKAksFgAPSGb",
+      "name": "vitacontinua",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "C2N2Ac5E9m128Tct2AepMpN4VdULpxWAX3gcigqup7rc",
+      "name": "apo",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "766TDMP8XtorMyNWXKNh2ZvPx7EBcghz4XpdevuxEw4J",
+      "name": "766",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "Aqje5DsN4u2PHmQxGF9PKfpsDGwQRCBhWeLKHCFhSMXk",
+      "name": "Hughman",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA",
+      "name": "mrdevvvv0",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "Dfv8M6RUAeDVefkRDEi6nY4pTpBTXTW22yUX9QQeAUJG",
+      "name": "turbo",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "DbG7RyLFBWXpEWgfKUA8qByvBZEZ3chqGh9TLkpjpF3b",
+      "name": "Qu4nt",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "AvcWA3ngM55sSpjh1FZthmqA7V6BHo4f555a8w3Wv3ij",
+      "name": "veloxcityy",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "2dE3XMa3y4um1XXstv1ZUdNk96NctLW1cP5ewnLBUsRV",
+      "name": "drill",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "41H61KHoC6qZ8ZrW5NBbVj7qEjFjTBebR6w99PTT9BQv",
+      "name": "41H6",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "7moqFjvm2MwAiMtCZoqYoTAPzRBxxMRT2ddyHThQuWjr",
+      "name": "lebomb",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "3z4vj1nAujLnciPgZaGz4VYecZa6gbYUg3Yr9MoyuiMG",
+      "name": "sadwhale",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "BLnA72XN7Jvt5oPZXXnpXYQzwsuqYJ2x511nZ24wRfr3",
+      "name": "karido-side[1]",
+      "emoji": "🔹",
+      "parent": "EBx24uAPtaS1SvHwRhKEktSgzaXdiVEyHuSVpAMVwrcD"
+    },
+    {
+      "chain": "sol",
+      "address": "BhaTqNzmSZpsmRKAsXSeN5ZQ8N9zrXVCF1vkdNEAmYgD",
+      "name": "karido-side[2]",
+      "emoji": "🔹",
+      "parent": "EBx24uAPtaS1SvHwRhKEktSgzaXdiVEyHuSVpAMVwrcD"
+    },
+    {
+      "chain": "sol",
+      "address": "4ZsZCNCqHpaQZr24R6yWDwhMJeaVtVXfQGruQGnSt2AQ",
+      "name": "zeropnl-side[1]",
+      "emoji": "🔹",
+      "parent": "4xY9T1Q7foJzJsJ6YZDSsfp9zkzeZsXnxd45SixduMmr"
+    },
+    {
+      "chain": "sol",
+      "address": "728Yu2zTRCCqYyXGKAQBFiJMBtQEHuWaNzEs328RfpR8",
+      "name": "zeropnl-side[2]",
+      "emoji": "🔹",
+      "parent": "4xY9T1Q7foJzJsJ6YZDSsfp9zkzeZsXnxd45SixduMmr"
+    },
+    {
+      "chain": "sol",
+      "address": "CErPgwpKSfmWPRcVNaQv7P4W1KVekFNGFQ6M1s4kAsmH",
+      "name": "zeropnl-side[3]",
+      "emoji": "🔹",
+      "parent": "4xY9T1Q7foJzJsJ6YZDSsfp9zkzeZsXnxd45SixduMmr"
+    },
+    {
+      "chain": "sol",
+      "address": "FEUgnzbPUBgwcygiZZv8fAiESiGh61miJUBuC63674fs",
+      "name": "zeropnl-side[4]",
+      "emoji": "🔹",
+      "parent": "4xY9T1Q7foJzJsJ6YZDSsfp9zkzeZsXnxd45SixduMmr"
+    },
+    {
+      "chain": "sol",
+      "address": "2HMjg8ebivBsTgtgRxjyruku6P9wqK3Ww4FMSdMPt9rn",
+      "name": "Jinsh3n-side[1]",
+      "emoji": "🔹",
+      "parent": "8mCbNiwoxTvjzTyboFFHaysDeG7Fg4cgPiUzuVZtuT6R"
+    },
+    {
+      "chain": "sol",
+      "address": "A5HoZpfNuMPz4Ess9dtPhCDtBgkPaRs8H275uy2uHK3B",
+      "name": "Jinsh3n-side[2]",
+      "emoji": "🔹",
+      "parent": "8mCbNiwoxTvjzTyboFFHaysDeG7Fg4cgPiUzuVZtuT6R"
+    },
+    {
+      "chain": "sol",
+      "address": "CENKbX8ZCA5wSJAQcbADfFvnSiEbEy7xvNkbFRsYuA3L",
+      "name": "Jinsh3n-side[3]",
+      "emoji": "🔹",
+      "parent": "8mCbNiwoxTvjzTyboFFHaysDeG7Fg4cgPiUzuVZtuT6R"
+    },
+    {
+      "chain": "sol",
+      "address": "96w1xzbRQgBEeTa3CEwRJNSQuXRfTwKNXYo4hyKybSxQ",
+      "name": "Gerald-side[1]",
+      "emoji": "🔹",
+      "parent": "FTuqW6J148wdknkPvm2EVSJ1EFt4aDhjAYzv6rdjuCRi"
+    },
+    {
+      "chain": "sol",
+      "address": "EudD7JQXkizu372JhTXXDdsTsLAtz884YxbzXAwBUunV",
+      "name": "Gerald-side[2]",
+      "emoji": "🔹",
+      "parent": "FTuqW6J148wdknkPvm2EVSJ1EFt4aDhjAYzv6rdjuCRi"
+    },
+    {
+      "chain": "sol",
+      "address": "g49wRsbdDm3MJUhmrgF6zqV1GvUr5S6ebTrdrUzp5J6",
+      "name": "Gerald-side[3]",
+      "emoji": "🔹",
+      "parent": "FTuqW6J148wdknkPvm2EVSJ1EFt4aDhjAYzv6rdjuCRi"
+    },
+    {
+      "chain": "sol",
+      "address": "2aBgJZa6T6dRRSKkNpMDwTGH8dejaCjHbxuq3wqB6een",
+      "name": "wham-side[1]",
+      "emoji": "🔹",
+      "parent": "whamNNP9tHoxLg92yHvJPdYhghEoCg1qYTsh5a2oLbx"
+    },
+    {
+      "chain": "sol",
+      "address": "54md8NmG6WMNpdDP3YsicvsNCsMM7RRsAr4wUwJKJ4Sg",
+      "name": "wham-side[2]",
+      "emoji": "🔹",
+      "parent": "whamNNP9tHoxLg92yHvJPdYhghEoCg1qYTsh5a2oLbx"
+    },
+    {
+      "chain": "sol",
+      "address": "A9bLiybf5AU2EibeqeERMGd2QmwEWjRBpUM13Ccwz4Ny",
+      "name": "wham-side[3]",
+      "emoji": "🔹",
+      "parent": "whamNNP9tHoxLg92yHvJPdYhghEoCg1qYTsh5a2oLbx"
+    },
+    {
+      "chain": "sol",
+      "address": "kdDMAx8QjtpAon5v5fN2rvpKKPFsxwdsGNq8hJMN19N",
+      "name": "wham-side[4]",
+      "emoji": "🔹",
+      "parent": "whamNNP9tHoxLg92yHvJPdYhghEoCg1qYTsh5a2oLbx"
+    },
+    {
+      "chain": "sol",
+      "address": "2E3XSyTt9MiiinaW1J6XKeMHpBN3uqcTg8TmkDjB2euU",
+      "name": "wham-side[5]",
+      "emoji": "🔹",
+      "parent": "whamNNP9tHoxLg92yHvJPdYhghEoCg1qYTsh5a2oLbx"
+    },
+    {
+      "chain": "sol",
+      "address": "Cd9qD9MfMY9aYBGNESQfyECqk7VEtwFYv26HdjmPvHr5",
+      "name": "bondor-side[3]",
+      "emoji": "🔹",
+      "parent": "866SrsMfwKsErATZDCLAPbxH3NuqjKn7zQ1xXMqixoz1"
+    },
+    {
+      "chain": "sol",
+      "address": "2cyhXkDU8h59UmCimUJW1uPk8oHsZoyUbyB7XuVEmXry",
+      "name": "kaeden-side[1]",
+      "emoji": "🔹",
+      "parent": "B32QbbdDAyhvUQzjcaM5j6ZVKwjCxAwGH5Xgvb9SJqnC"
+    },
+    {
+      "chain": "sol",
+      "address": "7E4iMy954ZK1JNseXNofZPZ99d1KLXtNCHL2UtCNLtmv",
+      "name": "kaeden-side[2]",
+      "emoji": "🔹",
+      "parent": "B32QbbdDAyhvUQzjcaM5j6ZVKwjCxAwGH5Xgvb9SJqnC"
+    },
+    {
+      "chain": "sol",
+      "address": "13a7mQw4un5SGrZHQZCGtYG4cQQZacjTT4FDDCKNKdyD",
+      "name": "coold-side[6]",
+      "emoji": "🔹",
+      "parent": "5SW7p56x22LKj8gYcE8DVVd1S59UJUGR9jKq2PFdKiKg"
+    },
+    {
+      "chain": "sol",
+      "address": "7Vh8jz5y7cegMtnTNgZaPbbea7WZdh1xpgmqKPBohKny",
+      "name": "box-side[2]",
+      "emoji": "🔹",
+      "parent": "HpKUzxQetUfbEMRRt96HfGZ5w1MjqYaQkhZaLyxDooDW"
+    },
+    {
+      "chain": "sol",
+      "address": "FH3Ngv3C7eziiPm3XjBgAvXpVo1qLgLNzqhmk2LzQZna",
+      "name": "box-side[3]",
+      "emoji": "🔹",
+      "parent": "HpKUzxQetUfbEMRRt96HfGZ5w1MjqYaQkhZaLyxDooDW"
+    },
+    {
+      "chain": "sol",
+      "address": "DHWiDh2UtNY65qdNyb8y7s4CfW1pot3kw9NH7vHUyK9o",
+      "name": "box-side[4]",
+      "emoji": "🔹",
+      "parent": "HpKUzxQetUfbEMRRt96HfGZ5w1MjqYaQkhZaLyxDooDW"
+    },
+    {
+      "chain": "sol",
+      "address": "4CHqKaYUobbCuXMoBripa2BdXjNwohReJGBsB4yfyWsi",
+      "name": "aspect-side[1]",
+      "emoji": "🔹",
+      "parent": "EUA3BRvTAWPKEcxhm7tCEppuNoevSBMCfKLaXAiAPNKA"
+    },
+    {
+      "chain": "sol",
+      "address": "8ztt9Zw3kCdfy8zywGEEcDCwfJZ926xe3Lr7x1qv3mbf",
+      "name": "aspect-side[2]",
+      "emoji": "🔹",
+      "parent": "EUA3BRvTAWPKEcxhm7tCEppuNoevSBMCfKLaXAiAPNKA"
+    },
+    {
+      "chain": "sol",
+      "address": "J4o3bqXKr5joKtmhD573swDDCeK8m341DcPFba1xJ8HB",
+      "name": "aspect-side[3]",
+      "emoji": "🔹",
+      "parent": "EUA3BRvTAWPKEcxhm7tCEppuNoevSBMCfKLaXAiAPNKA"
+    },
+    {
+      "chain": "sol",
+      "address": "8pNSgAe9JPi7fSodDSAXmjY9tbkPZQ5TpdR6LddhJtse",
+      "name": "9pk-side[1]",
+      "emoji": "🔹",
+      "parent": "9pkJqJLtefuna3GLtKZyF5DBWwEGUdxZUSGCmf5jZhA9"
+    },
+    {
+      "chain": "sol",
+      "address": "tQi75x9GeqsDeFdPVdwn6fwfiNLog53STe56Wjt4MVj",
+      "name": "9pk-side[2]",
+      "emoji": "🔹",
+      "parent": "9pkJqJLtefuna3GLtKZyF5DBWwEGUdxZUSGCmf5jZhA9"
+    },
+    {
+      "chain": "sol",
+      "address": "7seMnr5bm97DtYjCd1iVo5Qer4T8cTqzbWFe3wwTLs4j",
+      "name": "Sheep-side[1]",
+      "emoji": "🔹",
+      "parent": "78N177fzNJpp8pG49xDv1efYcTMSzo9tPTKEA9mAVkh2"
+    },
+    {
+      "chain": "sol",
+      "address": "BYDfWynaQkjDV6j2H4j8HKuteJ4S9u2pFghCsLBoGNr9",
+      "name": "Sheep-side[2]",
+      "emoji": "🔹",
+      "parent": "78N177fzNJpp8pG49xDv1efYcTMSzo9tPTKEA9mAVkh2"
+    },
+    {
+      "chain": "sol",
+      "address": "A3WySdFfsNLNyRQABzfV5wAo1Y9fo2Kgrmuug7fTfBxL",
+      "name": "Sheep-side[3]",
+      "emoji": "🔹",
+      "parent": "78N177fzNJpp8pG49xDv1efYcTMSzo9tPTKEA9mAVkh2"
+    },
+    {
+      "chain": "sol",
+      "address": "HPZ7VniLa3FqwsyqRk15Y7KhiMrhDHh9XswCHZCXYz8n",
+      "name": "Sheep-side[4]",
+      "emoji": "🔹",
+      "parent": "78N177fzNJpp8pG49xDv1efYcTMSzo9tPTKEA9mAVkh2"
+    },
+    {
+      "chain": "sol",
+      "address": "6gzhX4M9Si9EaiX7R8vsfoNFFJad2i9ZnrunyRbE2FmQ",
+      "name": "Main Character-side[1]",
+      "emoji": "🔹",
+      "parent": "3At9KLrEE8bFBfD7fxRQnM6fBdqs8wYQuu5tjHJJUS5e"
+    },
+    {
+      "chain": "sol",
+      "address": "6g8rCEmPiFdythJjBPbm9mLNSeK1AtduheKr47DfKFwp",
+      "name": "Zeeko-side[1]",
+      "emoji": "🔹",
+      "parent": "5htGpHK2oV9g2BcDqLdRBqjCLdy8mc3fsESfR5DU73eM"
+    },
+    {
+      "chain": "sol",
+      "address": "AZc6YUgzgn2dVNbuYgEHhE1swQeSoa4hbETxbDUTFxDT",
+      "name": "Zeeko-side[2]",
+      "emoji": "🔹",
+      "parent": "5htGpHK2oV9g2BcDqLdRBqjCLdy8mc3fsESfR5DU73eM"
+    },
+    {
+      "chain": "sol",
+      "address": "Y8tDiBv55A8rfMmVFWUNkU96sH1MSqRMveC9t1ZcgAd",
+      "name": "Zeeko-side[3]",
+      "emoji": "🔹",
+      "parent": "5htGpHK2oV9g2BcDqLdRBqjCLdy8mc3fsESfR5DU73eM"
+    },
+    {
+      "chain": "sol",
+      "address": "424dpHGa8XRe5T2Czg2Nc4JSbLQGbR43q8LoYD13CFuy",
+      "name": "Gladey-side[1]",
+      "emoji": "🔹",
+      "parent": "GeUnv1jmtviRbR7Gu1JnXSGkUMUgFVBHuEVQVpTaUX1W"
+    },
+    {
+      "chain": "sol",
+      "address": "Ex4t6m3MLwaTEqvg2YzN7GEU2JmCHrWZEBzUimVzTnmr",
+      "name": "Gladey-side[2]",
+      "emoji": "🔹",
+      "parent": "GeUnv1jmtviRbR7Gu1JnXSGkUMUgFVBHuEVQVpTaUX1W"
+    },
+    {
+      "chain": "sol",
+      "address": "Gs7ZqoN5AdYognw67m43FykA2gctajKEDmgajE9Y1iZB",
+      "name": "Gladey-side[3]",
+      "emoji": "🔹",
+      "parent": "GeUnv1jmtviRbR7Gu1JnXSGkUMUgFVBHuEVQVpTaUX1W"
+    },
+    {
+      "chain": "sol",
+      "address": "39pa7qq6ModnnejkyTEKtA29y2wHcQSTbEtWfqEjmoo2",
+      "name": "peta-side[1]",
+      "emoji": "🔹",
+      "parent": "4HXb7ivgvjbHC3TBesmmD9LovH8tmTv9DZsq12GMvEpU"
+    },
+    {
+      "chain": "sol",
+      "address": "AaDKP3FLuZ2RgwzKw83RpdnpABAhAEK1ZWcWthftZzmq",
+      "name": "peta-side[2]",
+      "emoji": "🔹",
+      "parent": "4HXb7ivgvjbHC3TBesmmD9LovH8tmTv9DZsq12GMvEpU"
+    },
+    {
+      "chain": "sol",
+      "address": "BnFJe7anmakgWftK39B5zca7hXya347FRnBoLiy3yLXr",
+      "name": "peta-side[3]",
+      "emoji": "🔹",
+      "parent": "4HXb7ivgvjbHC3TBesmmD9LovH8tmTv9DZsq12GMvEpU"
+    },
+    {
+      "chain": "sol",
+      "address": "3vZ6kJt9E6B5GxvgSzzCkH9kY1HD3QDJQR1LoAiu5j32",
+      "name": "DWHE-side[1]",
+      "emoji": "🔹",
+      "parent": "DWHEZ8JnfGtud25Gjhn3MndpTMshNEd12WMu2ciCa7ri"
+    },
+    {
+      "chain": "sol",
+      "address": "9c3E6BXiBUwWwu1NWxAVYqzJEpQ43VvdN2DNcdR6TDey",
+      "name": "DWHE-side[2]",
+      "emoji": "🔹",
+      "parent": "DWHEZ8JnfGtud25Gjhn3MndpTMshNEd12WMu2ciCa7ri"
+    },
+    {
+      "chain": "sol",
+      "address": "ConBdZC7FhagKFsguMpw4RF5E47w5tTBGVbgdnN8TLJE",
+      "name": "DWHE-side[3]",
+      "emoji": "🔹",
+      "parent": "DWHEZ8JnfGtud25Gjhn3MndpTMshNEd12WMu2ciCa7ri"
+    },
+    {
+      "chain": "sol",
+      "address": "3WXL7ow7H2bZ2Jww9rFaz4E74MBUCu8m3hbwUKfSMtP3",
+      "name": "chillmigratoor-side[1]",
+      "emoji": "🔹",
+      "parent": "Gd7TodG8WZ1YqT3L34amqCQ5jdpW8Xit9ctBPWM6f8BM"
+    },
+    {
+      "chain": "sol",
+      "address": "7MMVTvLUm7e1poedrKVd9QUCuU2gx39YEQjXRoKyQC9G",
+      "name": "chillmigratoor-side[2]",
+      "emoji": "🔹",
+      "parent": "Gd7TodG8WZ1YqT3L34amqCQ5jdpW8Xit9ctBPWM6f8BM"
+    },
+    {
+      "chain": "sol",
+      "address": "KpPCakgiV8DgpdE9UMW9eVB8p399Y6MPaH8mJKCsZRq",
+      "name": "chillmigratoor-side[3]",
+      "emoji": "🔹",
+      "parent": "Gd7TodG8WZ1YqT3L34amqCQ5jdpW8Xit9ctBPWM6f8BM"
+    },
+    {
+      "chain": "sol",
+      "address": "GABMmRi7ohpCXmnbMrRpRHDmy4H3C6Hb5uDDhu3SqJEy",
+      "name": "vitacontinua-side[1]",
+      "emoji": "🔹",
+      "parent": "6vXpuTHoFeiAoHjicCgkCHJfRxocWA5CaKAksFgAPSGb"
+    },
+    {
+      "chain": "sol",
+      "address": "GASm829hCF1dfFPh8uoDmYBTVdTvermMGzugyDEckXgj",
+      "name": "vitacontinua-side[2]",
+      "emoji": "🔹",
+      "parent": "6vXpuTHoFeiAoHjicCgkCHJfRxocWA5CaKAksFgAPSGb"
+    },
+    {
+      "chain": "sol",
+      "address": "GuMaoKP943B3wVQB3GpSszxYB65hsqSXsDGeHJC9L3ZB",
+      "name": "vitacontinua-side[3]",
+      "emoji": "🔹",
+      "parent": "6vXpuTHoFeiAoHjicCgkCHJfRxocWA5CaKAksFgAPSGb"
+    },
+    {
+      "chain": "sol",
+      "address": "29rsbqkSGvvcY6YpriKpaGanFPQ8NvVc18Z14QDaDWfs",
+      "name": "vitacontinua-side[4]",
+      "emoji": "🔹",
+      "parent": "6vXpuTHoFeiAoHjicCgkCHJfRxocWA5CaKAksFgAPSGb"
+    },
+    {
+      "chain": "sol",
+      "address": "5bPeEYWYXT7PhcnPA1MJfZn7kQNd9zXMNdpfccsKeCfX",
+      "name": "apo-side[1]",
+      "emoji": "🔹",
+      "parent": "C2N2Ac5E9m128Tct2AepMpN4VdULpxWAX3gcigqup7rc"
+    },
+    {
+      "chain": "sol",
+      "address": "DEFyGb1gFhhCX1ZaSdCVzSkt8rUMXVtYeDzdJwiGar5j",
+      "name": "apo-side[2]",
+      "emoji": "🔹",
+      "parent": "C2N2Ac5E9m128Tct2AepMpN4VdULpxWAX3gcigqup7rc"
+    },
+    {
+      "chain": "sol",
+      "address": "FeQzCz7pf6Vwz74NZvDePmmyTHKXjKoYDjFSLZ3qJCUn",
+      "name": "apo-side[3]",
+      "emoji": "🔹",
+      "parent": "C2N2Ac5E9m128Tct2AepMpN4VdULpxWAX3gcigqup7rc"
+    },
+    {
+      "chain": "sol",
+      "address": "ApeEifQPXuLFuMWU1HaKmKPZGfiXuLNG587iQDeu9s1g",
+      "name": "Hughman-side[1]",
+      "emoji": "🔹",
+      "parent": "Aqje5DsN4u2PHmQxGF9PKfpsDGwQRCBhWeLKHCFhSMXk"
+    },
+    {
+      "chain": "sol",
+      "address": "CDmFtQfpLgbeUzD34wtMVHtpF5bPt4FCs7xFCqh2KnAf",
+      "name": "Hughman-side[2]",
+      "emoji": "🔹",
+      "parent": "Aqje5DsN4u2PHmQxGF9PKfpsDGwQRCBhWeLKHCFhSMXk"
+    },
+    {
+      "chain": "sol",
+      "address": "M9VtmEkbpxnaUv7bsAYmCy21nHyv1CwE1AwfVo9SKZK",
+      "name": "Hughman-side[3]",
+      "emoji": "🔹",
+      "parent": "Aqje5DsN4u2PHmQxGF9PKfpsDGwQRCBhWeLKHCFhSMXk"
+    },
+    {
+      "chain": "sol",
+      "address": "D6jzghciizyvwyc32bVZ1kQhFYe7ZpBLU43SvCgAf8jB",
+      "name": "mrdevvvv0-side[1]",
+      "emoji": "🔹",
+      "parent": "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA"
+    },
+    {
+      "chain": "sol",
+      "address": "DYurLvAUT8tjvs32ZKdtDScdwZNzZ4EZL1BDA8UWZjC5",
+      "name": "mrdevvvv0-side[2]",
+      "emoji": "🔹",
+      "parent": "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA"
+    },
+    {
+      "chain": "sol",
+      "address": "5jrtrjk4uMngoUNDqbzRx7djEh8hKmrBxExpH32z9KTP",
+      "name": "mrdevvvv0-side[3]",
+      "emoji": "🔹",
+      "parent": "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA"
+    },
+    {
+      "chain": "sol",
+      "address": "75atx2W4poAzyULnLz1MQPN3CHBLmuv4Zs281BxbA52G",
+      "name": "turbo-side[1]",
+      "emoji": "🔹",
+      "parent": "Dfv8M6RUAeDVefkRDEi6nY4pTpBTXTW22yUX9QQeAUJG"
+    },
+    {
+      "chain": "sol",
+      "address": "GGHfu6SWwA3YUuBXdBah7ZYZ3sFgHZtjKQnwnC2HUqxc",
+      "name": "turbo-side[2]",
+      "emoji": "🔹",
+      "parent": "Dfv8M6RUAeDVefkRDEi6nY4pTpBTXTW22yUX9QQeAUJG"
+    },
+    {
+      "chain": "sol",
+      "address": "7hvGwqpntiXMYSCRTqhmVpQNRSB2VisxzcFD9g9RaBNK",
+      "name": "turbo-side[3]",
+      "emoji": "🔹",
+      "parent": "Dfv8M6RUAeDVefkRDEi6nY4pTpBTXTW22yUX9QQeAUJG"
+    },
+    {
+      "chain": "sol",
+      "address": "4T2v3tnr9soDMfAVxmmTyivcpCFie8oGRAGwZKGWF4xc",
+      "name": "Qu4nt-side[1]",
+      "emoji": "🔹",
+      "parent": "DbG7RyLFBWXpEWgfKUA8qByvBZEZ3chqGh9TLkpjpF3b"
+    },
+    {
+      "chain": "sol",
+      "address": "3h19mrYkfuSqhun7N4oPsjy9GXerMUMH4iTrsiPV8Ji7",
+      "name": "veloxcityy-side[1]",
+      "emoji": "🔹",
+      "parent": "AvcWA3ngM55sSpjh1FZthmqA7V6BHo4f555a8w3Wv3ij"
+    },
+    {
+      "chain": "sol",
+      "address": "CVt7xMcCuXUHWU1VXxrrbJREarFPHcPauq12pspCKTgN",
+      "name": "veloxcityy-side[2]",
+      "emoji": "🔹",
+      "parent": "AvcWA3ngM55sSpjh1FZthmqA7V6BHo4f555a8w3Wv3ij"
+    },
+    {
+      "chain": "sol",
+      "address": "4pnjseX8WKazqzjQnQ8hFoBSywSDmC3gandJXK5wUuPY",
+      "name": "veloxcityy-side[3]",
+      "emoji": "🔹",
+      "parent": "AvcWA3ngM55sSpjh1FZthmqA7V6BHo4f555a8w3Wv3ij"
+    },
+    {
+      "chain": "sol",
+      "address": "3KYGWswyYXQPoLoYSaKqm2uqhgqV6QL34nmsJraQcqFP",
+      "name": "drill-side[1]",
+      "emoji": "🔹",
+      "parent": "2dE3XMa3y4um1XXstv1ZUdNk96NctLW1cP5ewnLBUsRV"
+    },
+    {
+      "chain": "sol",
+      "address": "AnmcF8oiguDJFtbks3r6aCuSvzXavkArUrQjpowWgQeh",
+      "name": "drill-side[2]",
+      "emoji": "🔹",
+      "parent": "2dE3XMa3y4um1XXstv1ZUdNk96NctLW1cP5ewnLBUsRV"
+    },
+    {
+      "chain": "sol",
+      "address": "BtrKS6E8HP3HsekTt8AdBYy1eB8XGYaqr9bcejCRW5X4",
+      "name": "drill-side[3]",
+      "emoji": "🔹",
+      "parent": "2dE3XMa3y4um1XXstv1ZUdNk96NctLW1cP5ewnLBUsRV"
+    },
+    {
+      "chain": "sol",
+      "address": "Ga1CufChAaHwFUHgrjtwweXZuE8yoT3vhJe1pab5sfex",
+      "name": "drill-side[4]",
+      "emoji": "🔹",
+      "parent": "2dE3XMa3y4um1XXstv1ZUdNk96NctLW1cP5ewnLBUsRV"
+    },
+    {
+      "chain": "sol",
+      "address": "2NFqB5QqL1Dy6ZpC2RfM19XSTNdj2h5tLhy5CfC8t2i3",
+      "name": "41H6-side[1]",
+      "emoji": "🔹",
+      "parent": "41H61KHoC6qZ8ZrW5NBbVj7qEjFjTBebR6w99PTT9BQv"
+    },
+    {
+      "chain": "sol",
+      "address": "34esZbWd46P4c4LatHmKF5LfJnTcrcvYcJaXtSAW3Ew7",
+      "name": "41H6-side[2]",
+      "emoji": "🔹",
+      "parent": "41H61KHoC6qZ8ZrW5NBbVj7qEjFjTBebR6w99PTT9BQv"
+    },
+    {
+      "chain": "sol",
+      "address": "8FPdc7MUY7qWvqXeCexnQ2jfzvCiHuD1ndWKp6PPSKnj",
+      "name": "41H6-side[3]",
+      "emoji": "🔹",
+      "parent": "41H61KHoC6qZ8ZrW5NBbVj7qEjFjTBebR6w99PTT9BQv"
+    },
+    {
+      "chain": "sol",
+      "address": "DQ3LezieKAygDgmUox2UxRi6Kir3fVShJb3auqZkC2NM",
+      "name": "41H6-side[4]",
+      "emoji": "🔹",
+      "parent": "41H61KHoC6qZ8ZrW5NBbVj7qEjFjTBebR6w99PTT9BQv"
+    },
+    {
+      "chain": "sol",
+      "address": "7SXFUzbpp8yeQV5zj1qJzTkXmCuAv78nioxRRrUGC8MY",
+      "name": "41H6-side[5]",
+      "emoji": "🔹",
+      "parent": "41H61KHoC6qZ8ZrW5NBbVj7qEjFjTBebR6w99PTT9BQv"
+    },
+    {
+      "chain": "sol",
+      "address": "DEEBeFwq8yLtN9dT9vwkgHfPz6KdNkGRA36A4CoKpGAG",
+      "name": "lebomb-side[1]",
+      "emoji": "🔹",
+      "parent": "7moqFjvm2MwAiMtCZoqYoTAPzRBxxMRT2ddyHThQuWjr"
+    },
+    {
+      "chain": "sol",
+      "address": "1uVqKCwP2XNYaJrzYjf5jBDJArZdb46h6VQ5b3mzgyf",
+      "name": "lebomb-side[2]",
+      "emoji": "🔹",
+      "parent": "7moqFjvm2MwAiMtCZoqYoTAPzRBxxMRT2ddyHThQuWjr"
+    },
+    {
+      "chain": "sol",
+      "address": "3ansVDDVNHZB7BYVMtyaAiq3jMP6rQ8hQwPXnVsC7KFc",
+      "name": "lebomb-side[3]",
+      "emoji": "🔹",
+      "parent": "7moqFjvm2MwAiMtCZoqYoTAPzRBxxMRT2ddyHThQuWjr"
+    },
+    {
+      "chain": "sol",
+      "address": "AgSz7eSNp8m18aGoTiopRxmNoF9XvaRf55rUnj1q7wW5",
+      "name": "zeropnl-side[5]",
+      "emoji": "🔹",
+      "parent": "4xY9T1Q7foJzJsJ6YZDSsfp9zkzeZsXnxd45SixduMmr"
+    },
+    {
+      "chain": "sol",
+      "address": "8NpyEjuN8QMJCSY6qptq7PHm7Qyyv6AHxd1tdjkp67J",
+      "name": "zeropnl-side[6]",
+      "emoji": "🔹",
+      "parent": "4xY9T1Q7foJzJsJ6YZDSsfp9zkzeZsXnxd45SixduMmr"
+    },
+    {
+      "chain": "sol",
+      "address": "DgWx6sRqQsHPsCDuLHLBNz3KcRfguAMGe691XvEP5Tmd",
+      "name": "kaeden-side[3]",
+      "emoji": "🔹",
+      "parent": "B32QbbdDAyhvUQzjcaM5j6ZVKwjCxAwGH5Xgvb9SJqnC"
+    },
+    {
+      "chain": "sol",
+      "address": "ErFGwL5ttxeemurkGaYvG7MPLvZ5y3YooyeTepKDuwC",
+      "name": "kaeden-side[4]",
+      "emoji": "🔹",
+      "parent": "B32QbbdDAyhvUQzjcaM5j6ZVKwjCxAwGH5Xgvb9SJqnC"
+    },
+    {
+      "chain": "sol",
+      "address": "E8pE6owAwdcws7PtHXUHZ1tn8YtavpoesGaJFbrTbi4n",
+      "name": "Hughman-side[4]",
+      "emoji": "🔹",
+      "parent": "Aqje5DsN4u2PHmQxGF9PKfpsDGwQRCBhWeLKHCFhSMXk"
+    },
+    {
+      "chain": "sol",
+      "address": "EeGFq4g4xK2fEJMNMKSL33EZ6eybgmSB7CfzY1qo9KCP",
+      "name": "bwam-side[1]",
+      "emoji": "🔹",
+      "parent": "bwamJzztZsepfkteWRChggmXuiiCQvpLqPietdNfSXa"
+    },
+    {
+      "chain": "sol",
+      "address": "DjnKwKbxsF8xJDGucYWDNCszXycNaruvHGGt3r9Mfvpf",
+      "name": "bwam-side[2]",
+      "emoji": "🔹",
+      "parent": "bwamJzztZsepfkteWRChggmXuiiCQvpLqPietdNfSXa"
+    },
+    {
+      "chain": "sol",
+      "address": "6rWsANWCb9M21So58DYEwaNdNBggHoSrQTr7Lcwx5hGw",
+      "name": "hubz-side[4]",
+      "emoji": "🔹",
+      "parent": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL"
+    },
+    {
+      "chain": "sol",
+      "address": "3tqpS1u2mXkfiGSCKhaEZUeFQa2yfqmpmp85ZTBMZCjk",
+      "name": "5KhM-side[1]",
+      "emoji": "🔹",
+      "parent": "5KhMUK6yK6FtDkXVmS5Tdy3Jnkd8yuRuUKWQKmGua1WV"
+    },
+    {
+      "chain": "sol",
+      "address": "6Qa46jFT7NegJRKNGPMQudr9v1aNC73KqFzX7vuvwRcC",
+      "name": "5KhM-side[2]",
+      "emoji": "🔹",
+      "parent": "5KhMUK6yK6FtDkXVmS5Tdy3Jnkd8yuRuUKWQKmGua1WV"
+    },
+    {
+      "chain": "sol",
+      "address": "EnU1CPeCqFtVnqnYhd1JgfcPrhcDx4ffLZEnV9TnjJ4g",
+      "name": "5KhM-side[3]",
+      "emoji": "🔹",
+      "parent": "5KhMUK6yK6FtDkXVmS5Tdy3Jnkd8yuRuUKWQKmGua1WV"
+    },
+    {
+      "chain": "sol",
+      "address": "3AxcEPqZQGD2muDyFciJhvqtatfTwaNrkpUWtyqe2egE",
+      "name": "mario-side[1]",
+      "emoji": "🔹",
+      "parent": "timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn"
+    },
+    {
+      "chain": "sol",
+      "address": "46zA6dK8VAWb4Vf3VPvxZAWUY4cEAayR7LiB7mNkVaFm",
+      "name": "mario-side[2]",
+      "emoji": "🔹",
+      "parent": "timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn"
+    },
+    {
+      "chain": "sol",
+      "address": "3q5yfYrmRqhZKww3qVb4JBpHu58tbMoknunsDDP2mpxY",
+      "name": "mario-side[3]",
+      "emoji": "🔹",
+      "parent": "timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn"
+    },
+    {
+      "chain": "sol",
+      "address": "ErJtmiqGGx1VrAvxZwpjaLvA4QVBxATHGAJNg562Duyg",
+      "name": "mario-side[4]",
+      "emoji": "🔹",
+      "parent": "timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn"
+    },
+    {
+      "chain": "sol",
+      "address": "6n8mwfvo1B15pstXa71YUqnNBKNEdB3PugVt9fAdX6Q",
+      "name": "mario-side[5]",
+      "emoji": "🔹",
+      "parent": "timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn"
+    },
+    {
+      "chain": "sol",
+      "address": "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+      "name": "mario-side[6]",
+      "emoji": "🔹",
+      "parent": "timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn"
+    },
+    {
+      "chain": "sol",
+      "address": "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m",
+      "name": "mario-side[7]",
+      "emoji": "🔹",
+      "parent": "timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn"
+    },
+    {
+      "chain": "sol",
+      "address": "7wqrdPuxA6cYWtmWVmEyWBWQFAmBFhUUdEAom6dqxL3p",
+      "name": "766-side[1]",
+      "emoji": "🔹",
+      "parent": "766TDMP8XtorMyNWXKNh2ZvPx7EBcghz4XpdevuxEw4J"
+    }
+  ]
+}

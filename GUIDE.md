@@ -41,6 +41,12 @@ When you switch tabs or visit a token within the same Axiom page, Pulse keeps th
 
 ## Preset controls
 
+**After reinstalling**, open **Wallet List** on Axiom Pulse. Lurk displays older generated folders as **Lurk KOLs** and **Lurk Deployers**. If you see **Reconnect**, check the original Axiom group name and the wallet count before confirming. This restores management in this browser without adding, renaming or deleting anything in Axiom. Choose **Deactivate** separately to review a removal.
+
+If you have several groups for one preset, use the selector below its name. Match the last six characters of the Axiom group code. Each action applies to the selected group only. The wallet folder combines linked entries from all connected groups.
+
+Recovery requires the generated group name, a batch of at least two matching entries and the expected labels, icons and alert settings. Matches are an estimate of a previous import. Reconnect only groups you recognize. Personal overlaps, shared entries and isolated additions stay outside recovery. If all wallets are already tracked and no group qualifies, use the individual checkboxes to mute Lurk alerts.
+
 **Wallet List → Lurk KOLs → Activate Preset** previews the public Axiom KOLs snapshot of 369 Solana wallets. Open Pulse or Trackers, review the number of new entries and confirm. Existing addresses are skipped. New wallets get their own group, trade feed and popup alerts. The first 30 wallets get ⭐, then each set of ten gets a different emoji. The order is fixed before filtering your existing wallets.
 
 **Wallet List → Lurk Deployers → Activate Preset** previews [45 deployer wallets and 119 linked side wallets](https://github.com/VersoXBT/lurk/blob/main/extension/presets/solana/devs.json) on Solana. Confirm to add missing addresses to a dedicated **Lurk Deployers** group. Each **SIDE** row appears under the corresponding **DEV** when both were imported. Names such as `2XZy-side[1]` also appear on trade alerts. Side labels include manual entries and links inferred from repeated early buys or direct SOL and token transfers. They do not prove common ownership. A tracked address keeps its name, group and settings, including when the other preset added it. Restore and Deactivate apply only to the selected preset.

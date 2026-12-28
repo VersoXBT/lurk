@@ -1,5 +1,12 @@
 "use strict";
 
+const presetNames = { dev: "Lurk Deployers", kol: "Lurk KOLs" };
+function presetLabel(group, code = false) {
+  const id = PulseSettings.presetGroup(group);
+  if (!id) return group;
+  return presetNames[id] + (code ? " · #" + group.slice(-6) : "");
+}
+
 function PulsePresetMenu(t, onChange, stopMotion, refresh, activeTabs) {
   const api = globalThis.browser ?? chrome;
   const el = id => document.getElementById(id);
@@ -10,6 +17,7 @@ function PulsePresetMenu(t, onChange, stopMotion, refresh, activeTabs) {
   };
   const ids = ["kol", "dev"];
   const states = { kol: {}, dev: {} };
+  let discover = "";
   let tab, sequence = 0, timer, scope, online = false, recent, members;
   const keys = rows => new Set((rows || []).map(address => PulseSettings.walletKey("sol", address)));
 
@@ -17,14 +25,24 @@ function PulsePresetMenu(t, onChange, stopMotion, refresh, activeTabs) {
     const node = part => el(id + "-" + part);
     const button = node("action"), restore = node("restore"), bar = node("progress"), feedback = node("feedback");
     const current = states[id];
-    const { active, token, count, keep, group, pending, busy, error, done, all, missing, updates, extra, installing } = current;
+    const { active, reconnect, token, count, keep, group, pending, busy, error, done, all, missing, updates, extra, installing } = current;
     const seconds = Math.max(0, Math.ceil(((current.until || 0) - Date.now()) / 1000));
     node("card").toggleAttribute("data-active", !!active);
-    node("card").toggleAttribute("data-restore", !!current.restore);
+    node("card").toggleAttribute("data-restore", !!current.restore || !!reconnect);
     node("meta").textContent = busy ? (installing ? t("kolAdding") : t("kolRemoving", count + " / " + current.total))
-      : error && !done ? t("kolPaused") : active ? t("kolManaged", count) : id === "dev" ? t("devPresetCount") : t("kolCount", 369);
-    node("label").title = group || "";
-    button.textContent = t(current.checking || error && !done ? "kolCheck" : active ? "kolDeactivate" : "kolActivate");
+      : error && !done ? t("kolPaused") : reconnect ? t("presetFound", count)
+      : active ? t("kolManaged", count) : id === "dev" ? t("devPresetCount") : t("kolCount", 369);
+    node("label").title = group ? presetLabel(group, true) : "";
+    const chooser = node("groups");
+    chooser.hidden = !current.choices || !!token || !!busy;
+    chooser.disabled = locked;
+    if (!chooser.hidden) {
+      chooser.replaceChildren(...current.choices.map(item => new Option(
+        presetLabel(item.group, true) + " · " + t(item.active ? "kolManaged" : "presetFound", item.count), item.group)));
+      chooser.value = group;
+    }
+    button.textContent = t(current.checking || error && !done ? "kolCheck" : reconnect ? "presetReconnect"
+      : active ? "kolDeactivate" : all ? "kolCheck" : "kolActivate");
     button.disabled = locked;
     restore.disabled = locked;
     node("confirm").disabled = locked;
@@ -33,8 +51,13 @@ function PulsePresetMenu(t, onChange, stopMotion, refresh, activeTabs) {
     restore.textContent = extra ? t("devExtend", extra) : t(missing ? "kolRestore" : "kolUpdate");
     node("review").hidden = !token;
     if (token) {
-      node("summary").textContent = active ? group + (keep ? " · " + t("kolKeep", keep) : "") : t("kolGroup", group);
-      if (current.restore && extra) {
+      // Use the exact Axiom target on the confirmation step.
+      node("summary").textContent = reconnect ? group : active ?
+        group + (keep ? " · " + t("kolKeep", keep) : "") : t("kolGroup", group);
+      if (reconnect) {
+        node("note").textContent = t("presetReconnectNote", count);
+        node("confirm").textContent = t("presetReconnect");
+      } else if (current.restore && extra) {
         node("note").textContent = t("devExtendNote");
         node("confirm").textContent = t("kolConfirmAdd", extra);
       } else if (current.restore) {
@@ -55,10 +78,12 @@ function PulsePresetMenu(t, onChange, stopMotion, refresh, activeTabs) {
       if (current.added) lines.push(t("kolAdded", current.added));
       if (current.updated) lines.push(t("kolUpdated", current.updated));
     }
-    if (done && done !== "removed" && !error) lines.push(t("kolRefresh"));
-    if (done === "removed") lines.push(t("kolRemoved", count));
-    if (done === "removed" && keep) lines.push(t("kolKeep", keep));
+    if (done === "reconnected") lines.push(t("presetConnected"));
+    if ((done === "added" || done === "restored") && !error) lines.push(t("kolRefresh"));
+    if (done === "removed") lines.push(t("kolRemoved", current.removedCount ?? count));
+    if (done === "removed" && (current.removedKeep ?? keep)) lines.push(t("kolKeep", current.removedKeep ?? keep));
     if (error) lines.push(t(errors[error] || "kolVerify", seconds));
+    else if (reconnect && !token) lines.push(t("presetReconnectHelp"));
     else if (all) lines.push(t("kolAlready", keep));
     else if (pending) lines.push(t("loading"));
     feedback.textContent = lines.join(" · ");
@@ -84,6 +109,7 @@ function PulsePresetMenu(t, onChange, stopMotion, refresh, activeTabs) {
   }
 
   function assign(id, result) {
+    if (result.next) result = { ...result.next, done: result.done, removedCount: result.count, removedKeep: result.keep };
     states[id] = result;
     if (Array.isArray(result.members) || result.error === "login" ||
         result.active === false && !result.pending && !result.checking && !result.busy) {
@@ -93,7 +119,7 @@ function PulsePresetMenu(t, onChange, stopMotion, refresh, activeTabs) {
       for (const [index, address, label, side] of result.references || []) {
         order.splice(index, 0, { key: PulseSettings.walletKey("sol", address), label, side });
       }
-      members = { ...members, [id]: { owned, order, group: result.active ? result.group : null } };
+      members = { ...members, [id]: { owned, order, groups: result.groups || [] } };
     } else if (result.error || result.busy) {
       members ??= {};
     }
@@ -115,11 +141,12 @@ function PulsePresetMenu(t, onChange, stopMotion, refresh, activeTabs) {
     render();
   }
 
-  async function request(action, id) {
+  async function request(action, id, selected) {
     if (!online) return;
     recent = null;
     const seq = ++sequence, previous = tab;
     const token = states[id]?.token;
+    if (!selected && (states[id]?.active || states[id]?.reconnect)) selected = states[id].group;
     stopMotion();
     for (const k of ids) {
       const last = states[k];
@@ -129,11 +156,11 @@ function PulsePresetMenu(t, onChange, stopMotion, refresh, activeTabs) {
     }
     render();
     try {
-      const [selected] = await activeTabs();
+      const [activeTab] = await activeTabs();
       if (seq !== sequence) return;
-      tab = selected.id;
+      tab = activeTab.id;
       if (action === "confirm" && tab !== previous) return show(id, { error: "changed" });
-      const result = await api.runtime.sendMessage({ type: "apfx-preset", preset: id, tab, action, token, scope });
+      const result = await api.runtime.sendMessage({ type: "apfx-preset", preset: id, tab, action, token, scope, discover, selected });
       if (seq !== sequence) return;
       show(id, result || { error: "tab" });
       if (action === "state" || result?.active || result?.token || result?.all || result?.done) refresh();
@@ -146,11 +173,12 @@ function PulsePresetMenu(t, onChange, stopMotion, refresh, activeTabs) {
 
   for (const id of ids) {
     const button = el(id + "-action");
+    el(id + "-groups").addEventListener("change", event => { void request("select", id, event.target.value); });
     button.addEventListener("click", () => { void request("preview", id); });
     el(id + "-restore").addEventListener("click", () => { void request("restore", id); });
     el(id + "-cancel").addEventListener("click", () => {
       const s = states[id];
-      show(id, { ...s, token: null, restore: false, group: s.active ? s.group : null });
+      show(id, { ...s, token: null, restore: false, group: s.active || s.reconnect ? s.group : null });
       button.focus();
     });
     el(id + "-confirm").addEventListener("click", () => {
@@ -188,7 +216,20 @@ function PulsePresetMenu(t, onChange, stopMotion, refresh, activeTabs) {
   function enter(context) {
     const next = context?.scope;
     const allowed = !!context?.presetPage;
-    if (scope === next && online === allowed) return;
+    // Pulse already knows the folder names. Send only catalog hints to the
+    // worker. A late tracker snapshot may arrive after the menu has opened.
+    const hint = !allowed ? "" : !context.pulse ? ids.join(",")
+      : context.walletGroups ? ids.filter(id => context.walletGroups.some(g =>
+        g.chain === "sol" && g.id > 0 && PulseSettings.presetGroup(g.name) === id)).join(",")
+      : scope === next ? discover : "";
+    if (scope === next && online === allowed) {
+      if (hint === discover || ids.some(id => states[id].pending || states[id].busy || states[id].token || states[id].checking)) return;
+      discover = hint;
+      if (ids.some(id => hint.includes(id) && !states[id].active && !states[id].reconnect)) void request("state");
+      return;
+    }
+    if (allowed && discover !== hint) recent = null;
+    discover = hint;
     leave();
     if (scope !== next) members = undefined;
     scope = next;
@@ -251,7 +292,6 @@ function PulseWallets(t, refresh, activeTabs) {
   const personalTitle = el("wallet-personal-title");
   const entries = new Map(); // one mute preference per chain/address, regardless of folder count
   const folders = new Map();
-  const presetNames = { dev: "Lurk Deployers", kol: "Lurk KOLs" };
   const copies = new WeakMap();
   let groupList = [], membership;
   let expanded = {};
@@ -306,9 +346,9 @@ function PulseWallets(t, refresh, activeTabs) {
       f.icon = root.querySelector(".folder-icon");
       f.network = root.querySelector(".folder-network");
     }
-    const name = group?.name || t("walletUngrouped");
+    const name = group?.chain === "sol" ? presetLabel(group.name) : group?.name || t("walletUngrouped");
     f.label.textContent = f.name = name;
-    f.toggle.title = name;
+    f.toggle.title = group?.chain === "sol" ? presetLabel(group.name, true) : name;
     f.rows.setAttribute("aria-label", name);
     f.emoji.textContent = group?.emoji || "";
     f.emoji.hidden = !group?.emoji;
@@ -468,14 +508,14 @@ function PulseWallets(t, refresh, activeTabs) {
     const groupKey = (chain, id) => "axiom-" + chain + "-" + id;
     for (const group of groupList) groups.set(groupKey(group.chain, group.id), group);
     const owners = new Map();
-    const assigned = new Set(["dev", "kol"].map(id => membership?.[id]?.group).filter(Boolean));
+    const assigned = new Set(["dev", "kol"].flatMap(id => membership?.[id]?.groups || []));
 
     for (const [key, wallet] of entries) {
       wallet.aliases = "";
       const ids = wallet.ids.map(id => groupKey(wallet.chain, id)).filter(id => groups.has(id));
       const owner = ["dev", "kol"].find(id => {
         const preset = membership?.[id];
-        return preset?.owned.has(key) && (!ids.length || ids.length === 1 && groups.get(ids[0]).name === preset.group);
+        return preset?.owned.has(key) && (!ids.length || ids.length === 1 && preset.groups.includes(groups.get(ids[0]).name));
       });
       if (owner) {
         owners.set(key, owner);

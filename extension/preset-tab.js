@@ -5,11 +5,6 @@
 function PulsePresetTab(sync, pause) {
   const api = globalThis.browser ?? chrome;
   const address = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-  // Previously installed groups keep their exact name and receipt across upgrades.
-  const groupNames = {
-    kol: /^(?:Axiom|Pulse|Lurk) KOLs · SOL #[a-f0-9]{12}$/,
-    dev: /^(?:Pulse Devs · SOL|(?:Pulse|Lurk) Deployers) #[a-f0-9]{12}$/
-  };
   const visible = () => !document.hidden && window === top && location.origin === "https://axiom.trade" &&
     /^\/(?:[a-z]{2}(?:-[a-z]+)?\/)?(?:pulse|trackers)\/?$/i.test(location.pathname);
   const fail = code => { throw new Error(code); };
@@ -61,7 +56,7 @@ function PulsePresetTab(sync, pause) {
     for (const item of data.groups) {
       if (!Array.isArray(item) || !Number.isSafeInteger(item[0]) || typeof item[1] !== "string" || groups.has(item[0])) fail("format");
       const [id, name] = item;
-      const known = Object.values(groupNames).some(pattern => pattern.test(name));
+      const known = PulseSettings.presetGroup(name);
       groups.set(id, { id, name: known ? name : "", size: 0 });
     }
     for (const row of data.trackedWallets) {
@@ -107,8 +102,8 @@ function PulsePresetTab(sync, pause) {
     lease = null;
     clearTimeout(expiry);
     if (!snapshot || snapshot.ticket !== msg.ticket || snapshot.expires < performance.now() ||
-        snapshot.preset !== msg.preset || !Object.hasOwn(groupNames, msg.preset) ||
-        !groupNames[msg.preset].test(msg.group)) fail("changed");
+        snapshot.preset !== msg.preset || !msg.preset ||
+        PulseSettings.presetGroup(msg.group) !== msg.preset) fail("changed");
     const { wanted, members, groups } = snapshot;
     const fresh = entries => {
       if (!Array.isArray(entries) || entries.some(e =>

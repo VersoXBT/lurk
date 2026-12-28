@@ -60,6 +60,10 @@
   }
 
   function fingerprint(snapshot, state) {
+    if (state.reconnect) {
+      return digest(["reconnect", snapshot.scope, state.receipt, state.keep,
+        state.rows.map(address => snapshot.index.get(address))]);
+    }
     return digest([snapshot.scope, state.rows, state.keep, state.whole, state.missing, state.updates, state.extra]);
   }
 
@@ -154,14 +158,76 @@
       return { added, updated };
     }
 
-    async function inspect(records, snapshot) {
-      const found = records.filter(receipt => match(snapshot, receipt));
-      if (found.length > 1) fail("changed");
-      const receipt = found[0];
-      if (!receipt) {
-        const rows = [...catalog.keys()].filter(address => !snapshot.index.has(address));
-        return { active: false, rows, keep: catalog.size - rows.length };
+    // A fresh extension profile has no local receipts. Offer a separate,
+    // local-only review for an identifiable prior batch, never for a mere
+    // catalog overlap. A later manual re-add is outside the original batch.
+    function previousImport(snapshot, group) {
+      const matches = [];
+      for (const entry of catalog.values()) {
+        const row = snapshot.index.get(entry.address);
+        if (!row || row.name !== entry.name || row.ids.length !== 1 || row.ids[0] !== group.id) continue;
+        const [emoji, feed, toast, bubble, transfer, toastTransfer, sound, transferAudio, color] = row.settings;
+        const legacy = id === "kol" && group.name.startsWith("Axiom KOLs ") && emoji === "⭐" && feed === 0;
+        if (!legacy && (emoji !== entry.emoji || feed !== 1)) continue;
+        if (toast !== 1 || bubble !== 0 || transfer !== 0 || toastTransfer !== 0 || sound || transferAudio || color) continue;
+        if (Number.isFinite(Date.parse(row.created))) matches.push(row);
       }
+      if (matches.length < 2) return;
+      // Restores or catalogue updates may have added a later batch. Exclude
+      // isolated timestamps, including single wallets recreated later.
+      const batches = [];
+      for (const row of matches.sort((a, b) => Date.parse(a.created) - Date.parse(b.created))) {
+        const time = Date.parse(row.created);
+        if (!batches.length || time - batches.at(-1).start > 120000) batches.push({ start: time, rows: [] });
+        batches.at(-1).rows.push(row.address);
+      }
+      const eligible = new Set(batches.flatMap(batch => batch.rows.length > 1 ? batch.rows : []));
+      const rows = [...catalog.keys()].filter(key => eligible.has(key));
+      if (rows.length < 2 || rows.length > group.size) return;
+      return { active: false, reconnect: true, receipt: { group: group.name, id: group.id },
+        rows, keep: group.size - rows.length };
+    }
+
+    async function reconnect(records, snapshot, state) {
+      const stamps = {};
+      for (const address of state.rows) stamps[address] = await digest(snapshot.index.get(address));
+      const receipt = { ...state.receipt, stamps, catalogSize: catalog.size };
+      const next = [...records, receipt];
+      const linked = await inspect(next, snapshot, receipt.group);
+      await save(next);
+      return { ...view(linked), done: "reconnected" };
+    }
+
+    async function inspect(records, snapshot, selected) {
+      // A new import may coexist with an older folder from a prior install.
+      // Share a read, but each confirmation targets just one named folder.
+      const states = new Map();
+      for (const receipt of records) {
+        if (!match(snapshot, receipt)) continue;
+        if (states.has(receipt.group)) fail("changed");
+        states.set(receipt.group, await inspectReceipt(records, snapshot, receipt));
+      }
+      const candidates = snapshot.groups.filter(g => g.id > 0 && !states.has(g.name) &&
+        PulseSettings.presetGroup(g.name) === id);
+      for (const group of candidates) {
+        if (candidates.filter(g => g.name === group.name).length !== 1) continue;
+        const prior = previousImport(snapshot, group);
+        if (prior) states.set(group.name, prior);
+      }
+      if (selected && !states.has(selected)) fail("changed");
+      if (!states.size) {
+        const rows = [...catalog.keys()].filter(address => !snapshot.index.has(address));
+        return { active: false, all: !rows.length, rows, keep: catalog.size - rows.length };
+      }
+      const options = [...states.values()];
+      const current = states.get(selected) || options[0];
+      if (options.length === 1) return current;
+      return { ...current,
+        choices: options.map(s => ({ group: s.receipt.group, count: s.rows.length, active: s.active })),
+        managed: options.filter(s => s.active).map(s => ({ group: s.receipt.group, rows: s.rows })) };
+    }
+
+    async function inspectReceipt(records, snapshot, receipt) {
       if (receipt.pending) await settle(records, receipt, snapshot);
       const rows = [], updates = [];
       let keep = 0;
@@ -198,8 +264,11 @@
       // this public catalog subset with the current list in the popup. Do
       // not include these links in a restore, removal or import receipt.
       const references = [];
-      if (state.active) {
-        const owned = new Set(state.rows);
+      const groups = state.managed?.map(g => g.group) ?? (state.active ? [state.receipt.group] : []);
+      let members = state.managed ? state.managed.flatMap(g => g.rows) : state.active ? state.rows : [];
+      if (groups.length) {
+        const owned = new Set(members);
+        if (state.managed) members = [...(displayOrder ?? catalog.keys())].filter(key => owned.has(key));
         let index = 0;
         for (const address of displayOrder ?? catalog.keys()) {
           const { name } = catalog.get(address);
@@ -207,21 +276,21 @@
           index++;
         }
       }
-      return { active: state.active, count: state.rows.length, group: state.receipt?.group, keep: state.keep,
-        // For an inactive preset rows are potential additions, not members.
-        members: state.active ? state.rows : [], references,
-        sides: id === "dev" && state.active ? state.rows.filter(address => sideAddresses.has(address)) : [],
+      return { active: state.active, reconnect: !!state.reconnect, all: !!state.all,
+        count: state.rows.length, group: state.receipt?.group, keep: state.keep,
+        members, groups, references, choices: state.choices,
+        sides: id === "dev" ? members.filter(address => sideAddresses.has(address)) : [],
         extra: state.extra?.length || 0, missing: state.missing?.length || 0, updates: state.updates?.length || 0, whole: state.whole };
     }
 
     async function preview(tab, snapshot, state, restore) {
       if (restore && (!state.active || !(state.extra.length || state.missing.length || state.updates.length))) fail("changed");
       if (!state.active && !state.rows.length) return { active: false, all: true, keep: state.keep };
-      capacity(snapshot, state, restore);
+      if (!state.reconnect) capacity(snapshot, state, restore);
       const group = state.receipt?.group ?? groupName + " #" + crypto.randomUUID().replaceAll("-", "").slice(0, 12);
       const token = crypto.randomUUID();
       while (previews.size >= 8) previews.delete(previews.keys().next().value);
-      previews.set(token, { preset: id, tab, group, restore, active: state.active, session: snapshot.session,
+      previews.set(token, { preset: id, tab, group, restore, active: state.active, reconnect: state.reconnect, session: snapshot.session,
         until: Date.now() + 60000, fingerprint: await fingerprint(snapshot, state) });
       return { ...view(state), group, token, restore };
     }
@@ -264,7 +333,7 @@
             changes.some(row => next.index.get(row.address)?.settings[1] !== 1 ||
               next.index.get(row.address)?.settings[0] !== row.emoji))) continue;
         const { added, updated } = await settle(records, receipt, next);
-        const after = await inspect(records, next);
+        const after = await inspect(records, next, group);
         const complete = added === pending.length && updated === changes.length && (extending || !after.updates.length);
         return { ...view(after), done: restore ? "restored" : "added", added, updated,
           error: complete ? null : error?.message || "partial" };
@@ -314,11 +383,14 @@
         }
       }
       if (rows.some(address => current.index.has(address))) fail("verify");
-      await save(records.filter(r => r !== receipt));
-      return { active: false, count: removed, keep, whole, done: "removed", members: [] };
+      const remaining = records.filter(r => r !== receipt);
+      await save(remaining);
+      const result = { active: false, count: removed, keep, whole, done: "removed", members: [] };
+      if (state.choices) result.next = view(await inspect(remaining, current));
+      return result;
     }
 
-    async function run({ tab, action, token }, records) {
+    async function run({ tab, action, token, selected }, records) {
       const plan = action === "confirm" && previews.get(token);
       if (action === "confirm") {
         previews.delete(token);
@@ -326,12 +398,16 @@
       }
       await loadCatalog();
       const snapshot = await read(tab, plan?.session);
-      const state = await inspect(records, snapshot);
+      const target = plan ? (plan.active || plan.reconnect ? plan.group : null) : selected;
+      const state = await inspect(records, snapshot, target);
+      if (action === "select") return view(state);
       if (action !== "confirm") return preview(tab, snapshot, state, action === "restore");
-      if (state.active !== plan.active || (plan.active && plan.group !== state.receipt.group) ||
+      if (state.active !== plan.active || state.reconnect !== plan.reconnect ||
+          ((plan.active || plan.reconnect) && plan.group !== state.receipt.group) ||
           plan.fingerprint !== await fingerprint(snapshot, state)) fail("changed");
-      capacity(snapshot, state, plan.restore);
       previews.clear();
+      if (state.reconnect) return reconnect(records, snapshot, state);
+      capacity(snapshot, state, plan.restore);
       return state.active && !plan.restore ? deactivate(tab, records, snapshot, state)
         : install(tab, records, snapshot, state, plan);
     }
@@ -359,9 +435,11 @@
       lastView = null;
       return managers[preset].run(msg, records(preset));
     }
-    if (scope && lastView?.scope === scope && lastView.tab === tab && lastView.until > Date.now()) return lastView.result;
+    const discover = Object.keys(managers).filter(id => msg.discover?.includes(id)).join(",");
+    if (scope && lastView?.scope === scope && lastView.tab === tab && lastView.discover === discover &&
+        lastView.until > Date.now()) return lastView.result;
     const result = { kol: { active: false }, dev: { active: false } };
-    const active = Object.keys(managers).filter(id => records(id).length);
+    const active = Object.keys(managers).filter(id => records(id).length || discover.includes(id));
     if (!active.length) return result;
     const catalogs = await Promise.all(active.map(id => managers[id].loadCatalog()));
     const addresses = [...new Set(catalogs.flatMap(items => [...items.keys()]))];
@@ -370,7 +448,7 @@
       try { result[id] = await managers[id].state(records(id), snapshot); }
       catch (err) { result[id] = { error: errorCode(err) }; }
     }
-    if (scope && !active.some(id => result[id].error)) lastView = { scope, tab, until: Date.now() + 20_000, result };
+    if (scope && !active.some(id => result[id].error)) lastView = { scope, tab, discover, until: Date.now() + 20_000, result };
     return result;
   }
 
@@ -388,11 +466,12 @@
     }
     if (msg?.type !== "apfx-preset" || sender.id !== api.runtime.id ||
         sender.url?.split("?")[0] !== api.runtime.getURL("popup.html") ||
-        !Number.isInteger(msg.tab) || msg.tab < 0 || !["state", "preview", "restore", "confirm"].includes(msg.action)) return;
+        !Number.isInteger(msg.tab) || msg.tab < 0 || !["state", "select", "preview", "restore", "confirm"].includes(msg.action)) return;
     if (msg.action !== "state" && !Object.hasOwn(managers, msg.preset)) return;
     if (working !== undefined) {
       // The popup and side panel may request status at the same time.
-      if (msg.action === "state" && working === msg.tab && stateRead && stateRead.scope === msg.scope) {
+      if (msg.action === "state" && working === msg.tab && stateRead && stateRead.scope === msg.scope &&
+          stateRead.discover === msg.discover) {
         stateRead.promise.then(reply);
         return true;
       }
@@ -403,7 +482,7 @@
     working = msg.tab;
     workingPreset = msg.action === "state" ? "all" : msg.preset;
     const promise = run(msg).catch(err => ({ error: errorCode(err), until: err.until }));
-    if (msg.action === "state") stateRead = { scope: msg.scope, promise };
+    if (msg.action === "state") stateRead = { scope: msg.scope, discover: msg.discover, promise };
     promise.then(result => {
       if (msg.action === "confirm") announce(result);
       working = workingPreset = progress = stateRead = undefined;

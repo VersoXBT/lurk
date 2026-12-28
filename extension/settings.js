@@ -19,8 +19,14 @@ const PulseSettings = (() => {
   };
   // Identify the scripts actually executing. An unpacked popup can read new files
   // while getManifest() and the registered content scripts still belong to an older release.
-  const version = "1.25.1";
+  const version = "1.25.2";
   const devCatalog = Object.freeze({ mains: 45, sides: 119 });
+  // Only extension-generated Solana folders have the randomized suffix.
+  function presetGroup(name) {
+    if (/^(?:Axiom|Pulse|Lurk) KOLs · SOL #[a-f0-9]{12}$/.test(name)) return "kol";
+    if (/^(?:Pulse Devs · SOL|(?:Pulse|Lurk) Deployers) #[a-f0-9]{12}$/.test(name)) return "dev";
+    return "";
+  }
   const sounds = {
     tone: {},
     glass: { file: "glass.mp3", offset: .018 },
@@ -121,5 +127,5 @@ const PulseSettings = (() => {
     });
   }
 
-  return { languages, cardText, sides, keys, clipKeys, effects, sounds, version, devCatalog, meterStyles, read, fromPulse, soundChoice, watch, walletKey, muted, zoom, placement, devHome };
+  return { languages, cardText, sides, keys, clipKeys, effects, sounds, version, devCatalog, presetGroup, meterStyles, read, fromPulse, soundChoice, watch, walletKey, muted, zoom, placement, devHome };
 })();

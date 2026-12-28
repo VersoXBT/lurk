@@ -9,9 +9,10 @@ const { webcrypto } = require("node:crypto");
 const dir = path.resolve(__dirname, "../extension");
 const catalog = JSON.parse(fs.readFileSync(path.join(dir, "presets/solana/axiom-kols.json")));
 const worker = fs.readFileSync(path.join(dir, "presets.js"), "utf8");
+const settings = fs.readFileSync(path.join(dir, "settings.js"), "utf8");
 const menu = { id: "local", url: "chrome-extension://local/popup.html?panel=1" };
 
-function fixture() {
+function fixture(preset = "kol") {
   let receive;
   const saved = {};
   const writes = [];
@@ -51,9 +52,13 @@ function fixture() {
       return {};
     } }
   };
-  vm.runInNewContext(worker, {
-    chrome, crypto: webcrypto, TextEncoder, PulseSettings: { version: "test", devCatalog: { mains: 45, sides: 119 } },
+  vm.runInNewContext(settings + "\n" + worker, {
+    chrome, crypto: webcrypto, TextEncoder,
     fetch: async url => {
+      if (preset === "dev") {
+        assert.equal(url, "chrome-extension://local/presets/solana/devs.json");
+        return { json: async () => JSON.parse(fs.readFileSync(path.join(dir, "presets/solana/devs.json"))) };
+      }
       assert.equal(url, "chrome-extension://local/presets/solana/axiom-kols.json");
       return { json: async () => catalog };
     },
@@ -61,7 +66,7 @@ function fixture() {
   });
   function send(action, token, sender = menu, tab = 42) {
     return new Promise(resolve => {
-      if (!receive({ type: "apfx-preset", preset: "kol", tab, action, token }, sender, resolve)) resolve(null);
+      if (!receive({ type: "apfx-preset", preset, discover: preset, tab, action, token }, sender, resolve)) resolve(null);
     });
   }
   return { rows, groups, writes, send, saved };
@@ -186,4 +191,84 @@ test("deployer updates preserve the previous receipt order and all explicit link
   }
   assert.equal(roots.size, Number(mains));
   assert.ok(Number(sides) <= 256);
+});
+
+function previousBatch(prefix, preset = "kol", personal = 0) {
+  const f = fixture(preset);
+  const list = preset === "kol" ? catalog.entries :
+    JSON.parse(fs.readFileSync(path.join(dir, "presets/solana/devs.json"))).entries;
+  f.groups.push({ id: 17, name: prefix + " #012345abcdef", size: list.length - personal });
+  for (const [i, entry] of list.entries()) {
+    const legacy = prefix === "Axiom KOLs · SOL";
+    f.rows.set(entry.address, { address: entry.address, name: entry.name, ids: [i < personal ? 2 : 17],
+      created: new Date(1730000000000 + i).toISOString(),
+      settings: [legacy ? "⭐" : entry.emoji, legacy ? 0 : 1, 1, 0, 0, 0, null, null, null] });
+  }
+  return f;
+}
+
+for (const prefix of ["Lurk KOLs · SOL", "Pulse KOLs · SOL", "Axiom KOLs · SOL", "Pulse Devs · SOL", "Lurk Deployers"]) {
+  test(prefix + " can be reconnected after reinstall without changing Axiom or claiming personal overlaps", async () => {
+    const id = prefix.includes("KOLs") ? "kol" : "dev";
+    const f = previousBatch(prefix, id, 21);
+    const before = structuredClone(f.rows);
+    const status = (await f.send("state"))[id];
+    assert.equal(status.reconnect, true);
+    assert.equal(status.count, before.size - 21);
+    assert.equal(status.active, false);
+    assert.equal(status.members.length, 0);
+    const review = await f.send("preview");
+    assert.equal(review.reconnect, true);
+    assert.deepEqual(f.saved, {});
+    const linked = await f.send("confirm", review.token);
+    assert.equal(linked.done, "reconnected");
+    assert.equal(linked.active, true);
+    assert.equal(linked.members.length, before.size - 21);
+    assert.deepEqual(f.rows, before);
+    assert.deepEqual(f.writes, []);
+    assert.equal((await f.send("confirm", review.token)).error, "expired");
+    const remove = await f.send("preview");
+    assert.equal(remove.whole, true);
+    assert.deepEqual(f.writes, []);
+    const result = await f.send("confirm", remove.token);
+    assert.equal(result.done, "removed");
+    assert.deepEqual(f.writes.map(msg => msg.op), ["group"]);
+    assert.deepEqual([...f.rows], [...before].slice(0, 21));
+  });
+}
+
+test("no receipt can be claimed from a personal list, an ambiguous folder or a similar group name", async () => {
+  for (const mode of ["personal", "similar", "duplicate", "zero", "single"]) {
+    const f = previousBatch("Lurk KOLs · SOL", "kol", mode === "single" ? 368 : 0);
+    if (mode === "personal") f.groups.length = 0;
+    if (mode === "similar") f.groups[0].name = "Lurk KOLs · SOL";
+    if (mode === "duplicate") f.groups.push({ id: 18, name: f.groups[0].name, size: 3 });
+    if (mode === "zero") f.groups[0].id = 0;
+    const review = await f.send("preview");
+    assert.equal(review.all, true);
+    assert.ok(!review.token);
+    assert.deepEqual(f.saved, {});
+    assert.deepEqual(f.writes, []);
+  }
+});
+
+test("reconnect protects changed, shared and later rows and expires on another change", async () => {
+  const f = previousBatch("Lurk KOLs · SOL");
+  const rows = [...f.rows.values()];
+  rows[0].name = "Edited";
+  rows[1].ids.push(2);
+  rows[2].settings[6] = "custom";
+  rows[3].created = new Date(1730000500000).toISOString();
+  rows[4].settings[3] = 1;
+  const plan = await f.send("preview");
+  assert.equal(plan.count, 364);
+  rows[5].settings[2] = 0;
+  assert.equal((await f.send("confirm", plan.token)).error, "changed");
+  assert.deepEqual(f.saved, {});
+  const next = await f.send("preview");
+  const linked = await f.send("confirm", next.token);
+  assert.equal(linked.count, 363);
+  assert.equal(linked.whole, false);
+  for (const row of rows.slice(0, 6)) assert.ok(!linked.members.includes(row.address));
+  assert.deepEqual(f.writes, []);
 });

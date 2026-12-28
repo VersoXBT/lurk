@@ -32,18 +32,18 @@
 
 ## Install
 
-Download **one browser ZIP** from [Lurk v1.25.0](https://github.com/VersoXBT/lurk/releases/tag/v1.25.0). Extract it to a folder you’ll keep. The right folder has `manifest.json` directly inside it. No build tools are needed.
+Download **one browser ZIP** from [Lurk v1.25.1](https://github.com/VersoXBT/lurk/releases/tag/v1.25.1). Extract it to a folder you’ll keep. The right folder has `manifest.json` directly inside it. No build tools are needed.
 
 | Desktop browser | Download | Load the extension |
 | --- | --- | --- |
-| Brave | [Brave ZIP](https://github.com/VersoXBT/lurk/releases/download/v1.25.0/lurk-public-1.25.0.zip) | `brave://extensions/` → **Developer mode** → **Load unpacked** → select the folder |
-| Chrome 116+ | [Chrome ZIP](https://github.com/VersoXBT/lurk/releases/download/v1.25.0/lurk-public-1.25.0.zip) | `chrome://extensions/` → **Developer mode** → **Load unpacked** → select the folder |
-| Opera | [Opera ZIP](https://github.com/VersoXBT/lurk/releases/download/v1.25.0/lurk-opera-1.25.0.zip) | `opera://extensions/` → **Developer mode** → **Load unpacked** → select the folder |
-| Firefox 140+ | [Firefox ZIP](https://github.com/VersoXBT/lurk/releases/download/v1.25.0/lurk-firefox-1.25.0.zip) | `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → select `manifest.json` |
+| Brave | [Brave ZIP](https://github.com/VersoXBT/lurk/releases/download/v1.25.1/lurk-public-1.25.1.zip) | `brave://extensions/` → **Developer mode** → **Load unpacked** → select the folder |
+| Chrome 116+ | [Chrome ZIP](https://github.com/VersoXBT/lurk/releases/download/v1.25.1/lurk-public-1.25.1.zip) | `chrome://extensions/` → **Developer mode** → **Load unpacked** → select the folder |
+| Opera | [Opera ZIP](https://github.com/VersoXBT/lurk/releases/download/v1.25.1/lurk-opera-1.25.1.zip) | `opera://extensions/` → **Developer mode** → **Load unpacked** → select the folder |
+| Firefox 140+ | [Firefox ZIP](https://github.com/VersoXBT/lurk/releases/download/v1.25.1/lurk-firefox-1.25.1.zip) | `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → select `manifest.json` |
 
 Firefox uses a [temporary add-on](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/). It lasts until you close Firefox. Brave and Chrome share the same ZIP. GitHub’s automatic source archives contain the whole project.
 
-[SHA-256 checksums](https://github.com/VersoXBT/lurk/releases/download/v1.25.0/SHA256SUMS.txt) · [Latest release](https://github.com/VersoXBT/lurk/releases/latest) · [Security notes](https://github.com/VersoXBT/lurk/blob/main/SECURITY.md)
+[SHA-256 checksums](https://github.com/VersoXBT/lurk/releases/download/v1.25.1/SHA256SUMS.txt) · [Latest release](https://github.com/VersoXBT/lurk/releases/latest) · [Security notes](https://github.com/VersoXBT/lurk/blob/main/SECURITY.md)
 
 ## Install with an agent
 

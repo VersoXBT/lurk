@@ -79,9 +79,9 @@ def check(page, url):
         expect(link).to_have_text("Vibed by @0xVerso")
     expect(page.locator("#zip")).to_have_attribute(
         "href", "https://github.com/VersoXBT/lurk#install")
-    expect(page.locator(".preview-link")).to_have_text("v1.25.0")
+    expect(page.locator(".preview-link")).to_have_text("v1.25.1")
     expect(page.locator(".preview-link")).to_have_attribute(
-        "href", "https://github.com/VersoXBT/lurk/releases/tag/v1.25.0")
+        "href", "https://github.com/VersoXBT/lurk/releases/tag/v1.25.1")
     expect(page.locator(".browser-note a")).to_have_attribute(
         "href", "https://github.com/VersoXBT/lurk#install-with-an-agent")
     assert page.locator('a[href^="#"]').evaluate_all(

@@ -47,13 +47,15 @@ Firefox uses a [temporary add-on](https://extensionworkshop.com/documentation/de
 
 ## Install with an agent
 
-Paste this into Claude, ChatGPT or Codex. Replace **Brave** with your browser. An agent with local file access can prepare the folder. A chat assistant can guide you through the same steps.
+Copy this prompt into Claude, ChatGPT or Codex as written. You can name your browser in the same message or let the assistant ask.
 
 ```text
-Help me install Lurk for Axiom in Brave on this computer.
+Help me install Lurk for Axiom on this computer.
+If I haven't specified a browser, ask which one I use for Axiom
+and wait for my answer before downloading anything.
 Follow https://github.com/VersoXBT/lurk/blob/main/AGENTS.md
-Use the latest stable release from VersoXBT/lurk and verify its SHA-256.
-Show me the exact folder to load and the final browser step.
+Download the latest stable ZIP for my browser and verify its SHA-256.
+Show me which folder or file to select and how to load it.
 Leave my Axiom account, wallets and tracker unchanged.
 ```
 

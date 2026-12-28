@@ -4,7 +4,9 @@ Use this guide when someone asks Claude, ChatGPT, Codex or another assistant to 
 
 ## 1. Identify the browser
 
-Use the browser the user named. Ask once if it is unclear. If you only have chat access, give the user the matching [download and load steps](https://github.com/VersoXBT/lurk#install). Never claim a download, checksum check or installation that you could not observe.
+Use the desktop browser the user specified for Axiom. If the choice is missing or ambiguous, ask “Which desktop browser do you use for Axiom — Chrome, Brave, Opera or Firefox?” Wait for the answer before choosing a package or downloading files. Never infer the choice from the current tab, the system default or the list of installed browsers.
+
+If the user names an unsupported browser, explain which browsers have builds and let them choose. If you only have chat access, give the matching [download and load steps](https://github.com/VersoXBT/lurk#install). Never claim a download, checksum check or installation that you could not observe.
 
 | Browser | Asset target | Expected manifest | Browser page |
 | --- | --- | --- | --- |
@@ -22,7 +24,7 @@ Use an empty staging directory. You can do this with a normal HTTPS client. GitH
 1. Read [latest stable release metadata](https://api.github.com/repos/VersoXBT/lurk/releases/latest). Check that the release is published, both `draft` and `prerelease` are false, and `tag_name` matches `^v[0-9]+[.][0-9]+[.][0-9]+$`. Pin that tag for the whole operation. If the API is unavailable, open the [official releases page](https://github.com/VersoXBT/lurk/releases/latest) and confirm the same details.
 2. Strip the leading `v` for the version. Select exactly `lurk-<target>-<version>.zip` and `SHA256SUMS.txt` from the same tag. Use the official release assets under `https://github.com/VersoXBT/lurk/releases/download/<tag>/`. Skip GitHub's auto-generated source archives. No repository checkout, package manager, build or installer script is needed.
 3. Compute the ZIP's SHA-256. Require a single checksum line with the exact filename and a 64-digit hexadecimal digest. Compare the entire digest, ignoring letter case. If an asset is missing, the checksum differs or the target is wrong, stop before loading the extension. A matching checksum verifies the download against the release.
-4. Inspect the ZIP entries before extraction. Reject absolute paths, drive prefixes, parent traversal, symlinks and duplicate paths. Extract inside an empty folder owned by the user, such as `~/Lurk/brave`. Use a permanent location outside temporary storage and browser profiles. Never overwrite an existing folder without the user's direction.
+4. Inspect the ZIP entries before extraction. Reject absolute paths, drive prefixes, parent traversal, symlinks and duplicate paths. Extract into an empty, user-owned folder named for the chosen browser. Use a permanent location outside temporary storage and browser profiles. Never overwrite an existing folder without the user's direction.
 5. Verify that `manifest.json` is at the root. Expect Manifest V3, the version from the release, the browser configuration above, and `Lurk for Axiom` in `_locales/en/messages.json` under `title.message`. The content scripts match only `https://axiom.trade/*`. All targets request `storage`. Opera also requests `offscreen`. Chrome and Brave also request `offscreen` and `sidePanel`. There are no broad host permissions. If anything differs, stop and compare the extension and browser manifests at the selected release tag before proceeding.
 
 ### Optional command reference
@@ -43,7 +45,7 @@ Use one of these to print the digest and compare it with the matching row in `SH
 
 ## 3. Load and confirm
 
-Give the user the exact absolute path. Browser extension management pages may require the user to finish this step.
+Give the user the absolute path to the extracted folder for Chromium browsers or to its `manifest.json` file for Firefox. Browser extension management pages may require the user to finish this step.
 
 - **Brave, Chrome or Opera** — Open the matching page above, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Keep the folder in place.
 - **Firefox** — Open the matching page, click **Load Temporary Add-on** and select the extracted `manifest.json`. This [temporary install](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) ends when Firefox closes.

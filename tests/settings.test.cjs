@@ -24,6 +24,24 @@ test("the dev layout clamps bad values and does not overwrite either alert", () 
   assert.deepEqual({ ...read().devPlacement }, { x: .3, y: .65, scale: 100 });
 });
 
+test("Real V defaults to the right, with its own switch, color and placement", () => {
+  const base = read({ devMeter: false });
+  assert.equal(base.realVolume, true);
+  assert.equal(base.volumeColor, "#f1f4ff");
+  assert.deepEqual({ ...base.volumePlacement }, { x: .95, y: -.16, scale: 100 });
+  const edited = read({ realVolume: false, volumePlacement: { x: -3, y: .2567, scale: 202 }, volumeColor: "#E9AB00" });
+  assert.equal(edited.realVolume, false);
+  assert.equal(edited.devMeter, true);
+  assert.deepEqual(edited.devPlacement, base.devPlacement);
+  assert.deepEqual({ ...edited.volumePlacement }, { x: -1, y: .257, scale: 175 });
+  assert.equal(edited.volumeColor, "#e9ab00");
+  assert.deepEqual(edited.buy, base.buy);
+  assert.deepEqual(edited.sell, base.sell);
+  for (const volumeColor of ["#fff", "red", ["#ab1234"], "#abc12300", "var(--x)", null]) {
+    assert.equal(read({ volumeColor }).volumeColor, base.volumeColor);
+  }
+});
+
 test("new profiles use Focus on both sides and sound on", () => {
   const { buy, sell, sound } = read();
   assert.equal(sound, true);

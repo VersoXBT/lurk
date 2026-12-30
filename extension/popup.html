@@ -35,6 +35,7 @@
       <symbol id="i-wallet-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
       <symbol id="i-wallet-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
       <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l4-9 4 18 3-9h4"/></symbol>
+      <symbol id="i-turnover" viewBox="0 0 24 24"><path d="M3 20h18M5 16v-4m5 4V7m5 9V4m5 12V9" stroke-width="2.4"/></symbol>
       <symbol id="i-feed" viewBox="0 0 24 24"><path d="M3 4v16m9-18v19m9-16v14"/><path fill="currentColor" d="M1 8h4v7H1zm9-3h4v6h-4zm9 5h4v6h-4z"/></symbol>
       <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1.3.8-1.7 1.2-1.7 2M12 17v.1"/></symbol>
       <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2.7 7.5"/></symbol>
@@ -227,6 +228,62 @@
             <button type="button" data-style="flow" data-i18n="devFlow"></button>
             <button type="button" data-style="pulse" data-i18n="devPulse"></button>
             <button type="button" data-style="steps" data-i18n="devSteps"></button>
+          </div>
+        </div>
+      </section>
+      <section class="feed-box" id="volume-card">
+        <div class="line">
+          <label for="realVolume"><svg><use href="#i-turnover"/></svg>Real V</label>
+          <label class="switch"><input id="realVolume" type="checkbox" role="switch"><span></span></label>
+        </div>
+        <p data-i18n="volumeHint"></p>
+        <div id="volume-controls">
+          <div class="preview">
+            <div class="stage">
+              <svg class="dev-backdrop" viewBox="0 0 380 102" aria-hidden="true" preserveAspectRatio="none">
+                <rect width="53" height="53" x="14" y="14" rx="8" fill="#283153" stroke="#5267ab"/>
+                <circle cx="50" cy="31" r="7" fill="#8198ee"/>
+                <path d="M19 58l14-24 10 16 5-7 14 15Z" fill="#7b96ea"/>
+                <path d="M17 77h47 M81 19h50 M145 19h63 M83 41h18 M114 41h35 M164 41h48" stroke="#434f74" stroke-linecap="round" stroke-width="7"/>
+                <path d="M87 74h29 M137 74h13" stroke="#2b5e69" stroke-linecap="round" stroke-width="14"/>
+                <rect width="46" height="16" x="319" y="78" fill="#455dc2" rx="8"/>
+              </svg>
+              <span class="volume-metrics" aria-hidden="true">V <b>$8K</b> MC <b>$7.2K</b></span>
+              <div id="volume-sample">
+                <div id="volume-layer"><div id="volume-model" class="apfx-scene">Real V: <b>$5.6K</b></div></div>
+              </div>
+              <div id="volume-placement-tools" hidden>
+                <button type="button" class="grip" id="volume-move-alert" data-tip="volumeMove"><svg><use href="#i-move"/></svg></button>
+                <button type="button" class="grip" id="volume-resize-alert" role="slider" data-tip="volumeResize"><svg><use href="#i-resize"/></svg></button>
+              </div>
+            </div>
+            <div class="edit-bar">
+              <div class="zoom-bar">
+                <button type="button" id="volume-zoom-out" data-tip="volumeSmaller"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+                <output id="volume-zoom-label" for="volume-resize-alert">100%</output>
+                <button type="button" id="volume-zoom-in" data-tip="volumeLarger"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
+              </div>
+              <button type="button" id="volume-reset-placement" data-tip="volumeReset"><svg><use href="#i-center"/></svg><span data-i18n="resetLayout"></span></button>
+            </div>
+            <div class="line volume-palette">
+              <span id="volume-color-label" data-i18n="volumeFigure"></span>
+              <div id="volume-swatches" role="group" aria-labelledby="volume-color-label">
+                <button type="button" data-color="#f1f4ff" data-tip="volumeDefault"></button>
+                <button type="button" data-color="#3be3bd" data-tip="volumeMint"></button>
+                <button type="button" data-color="#54cfff" data-tip="volumeSky"></button>
+                <button type="button" data-color="#af9dff" data-tip="volumeLilac"></button>
+                <button type="button" data-color="#ffc761" data-tip="volumeGold"></button>
+                <button type="button" data-color="#ff7185" data-tip="volumeRose"></button>
+              </div>
+              <div class="volume-custom">
+                <label><input type="color" id="volume-color" data-tip="volumeCustom"></label>
+                <input type="text" id="volume-hex" maxlength="7" spellcheck="false" autocomplete="off" pattern="#?[a-fA-F0-9]{6}" data-tip="volumeHex">
+              </div>
+            </div>
+            <div class="line test-line">
+              <span id="volume-test-status" role="status" data-i18n="volumeTestHint"></span>
+              <button type="button" class="primary" id="volume-test" disabled><svg><use href="#i-play"/></svg><span data-i18n="test"></span></button>
+            </div>
           </div>
         </div>
       </section>

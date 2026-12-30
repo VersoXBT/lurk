@@ -30,9 +30,32 @@ function createDemoFeed(onTrade, stopAudio) {
   let selected, step = 0, serial = 0, countdown = 4, nextAsset = 3;
   let paused = reduced.matches, inView = true, timer, awaitingPreview = false;
   let trader = 0, pinned = false;
-  let meterCard, elapsed = 0, ticks = 0;
+  let meterCard, ticks = 0;
   const meterOptions = PulseSettings.read();
   const modes = header.querySelector(".meter-modes");
+  const volumeSwitch = document.getElementById("show-real-v");
+  const locateVolume = document.getElementById("locate-volume");
+  const volumeThumb = document.getElementById("volume-thumb");
+  const volumeTicker = document.getElementById("volume-ticker");
+  const volumeTotal = document.getElementById("volume-total");
+  const volumeDeployer = document.getElementById("volume-deployer");
+  const volumeSides = document.getElementById("volume-sides");
+  const volumeNet = document.getElementById("volume-net");
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const compact = value => value < 1000 ? "$" + value : "$" + Number((value / 1000).toFixed(2)) + "K";
+  const realV = document.createElement("span");
+  realV.setAttribute("data-apfx-real-v", "");
+  const amount = document.createElement("b");
+  realV.append("Real V: ", amount);
+  volumeSwitch.addEventListener("click", () => {
+    realV.hidden = !realV.hidden;
+    volumeSwitch.setAttribute("aria-checked", String(!realV.hidden));
+  });
+  locateVolume.addEventListener("click", () => {
+    ready();
+    meterCard.row.focus({ preventScroll: true });
+    meterCard.row.scrollIntoView({ block: "nearest" });
+  });
   for (const style of PulseSettings.meterStyles) {
     const option = document.createElement("button");
     option.type = "button";
@@ -42,10 +65,28 @@ function createDemoFeed(onTrade, stopAudio) {
     option.onclick = () => {
       meterOptions.devStyle = style;
       for (const item of modes.children) item.setAttribute("aria-pressed", String(item === option));
-      elapsed = 0;
       drawPositions();
     };
     modes.append(option);
+  }
+
+  // One simulated tracked launch. Its two initial buys count toward V, as
+  // does every subsequent sale. Assume a constant execution price for the
+  // sample. Changing meter style never doubles a trade or rewinds volume.
+  function drawVolume({ value, sides }) {
+    const { opening, seed, elapsed } = meterCard;
+    const devBuy = Math.round(opening * .175), sideBuy = Math.round(opening * .125);
+    const dev = devBuy + Math.round(devBuy * (100 - value) / 100);
+    const linked = sideBuy + Math.round(sideBuy * (100 - sides) / 100);
+    const otherTrades = Math.floor(elapsed / 1000) * (85 + seed % 5 * 25);
+    const total = opening + otherTrades + dev - devBuy + linked - sideBuy;
+    const net = total - dev - linked;
+    meterCard.volume.textContent = compact(total);
+    amount.textContent = compact(net);
+    volumeTotal.textContent = dollars.format(total);
+    volumeDeployer.textContent = dollars.format(dev);
+    volumeSides.textContent = dollars.format(linked);
+    volumeNet.textContent = dollars.format(net);
   }
 
   // Render the same two independent lanes and sold states as the extension.
@@ -60,11 +101,18 @@ function createDemoFeed(onTrade, stopAudio) {
       const box = document.createElement("span");
       box.className = "positions";
       box.setAttribute("aria-hidden", "true");
-      meterCard.row.append(box);
+      meterCard.row.append(box, realV);
       meterCard.position = { row: box };
-      elapsed = 0;
+      volumeThumb.src = meterCard.row.querySelector(".thumb img").src;
+      volumeTicker.textContent = meterCard.token[0].toUpperCase();
+      locateVolume.setAttribute("aria-label", "Find " + volumeTicker.textContent + " in the feed");
+      // A card selected for an alert temporarily yields its meters. Resume
+      // its own sample when it comes back, unless the ten seconds ran out.
+      if (meterCard.elapsed >= PulseDevMeter.testMs) meterCard.elapsed = 0;
     }
-    PulseDevMeter.render(meterCard.position, PulseDevMeter.sample(elapsed), meterOptions, true);
+    const sample = PulseDevMeter.sample(meterCard.elapsed);
+    PulseDevMeter.render(meterCard.position, sample, meterOptions, true);
+    drawVolume(sample);
   }
 
   function mark(card, kind, flip = false) {
@@ -99,9 +147,9 @@ function createDemoFeed(onTrade, stopAudio) {
     card.cap.textContent = "$" + cap.toFixed(cap >= 10 ? 1 : 2) + "K";
     card.bar.style.transform = "scaleX(" + Math.min(1, cap / 23) + ")";
   }
-  function launch(id, age, base, repeat, initial = false) {
+  function launch(id, age, base, repeat, initialVolume) {
     const parent = repeat && cards[0];
-    if (parent) mark(parent, "original", !initial);
+    if (parent) mark(parent, "original", !initialVolume);
     const token = parent ? parent.token : assets[id];
     const [ticker, name, mint] = token;
     const seed = ++serial;
@@ -110,8 +158,7 @@ function createDemoFeed(onTrade, stopAudio) {
     row.className = "token";
     const count = 13 + seed * 43 % 216;
     const percent = 2 + seed * 7 % 26;
-    const vol = base * (.21 + seed * .097 % 1.34);
-    const capVol = vol < 1 ? Math.round(vol * 1000) : vol.toFixed(vol < 10 ? 1 : 0) + "K";
+    const opening = initialVolume || Math.round(base * (.21 + seed * .097 % 1.34) * 100) * 10;
     // Only local asset names, fixed captions and generated numbers enter this template.
     row.innerHTML = `
       <span class="thumb">
@@ -130,10 +177,11 @@ function createDemoFeed(onTrade, stopAudio) {
         <span class="audit"><span class="${percent >= 20 ? "warn" : ""}">${icon("chef")}${percent}%</span>
           <span>${seed % 8 + 1}mo</span><span class="minted">${icon("spark")}${seed % 12}%</span></span>
       </span>
-      <span class="market"><span>V <strong>$${capVol}</strong></span> MC <b></b></span>
+      <span class="market"><span>V <strong>${compact(opening)}</strong></span> MC <b></b></span>
       <span class="quick" aria-hidden="true">${icon("zap")} 1 SOL</span>
 `;
-    const card = { token, seed, row, age, base, quote: parent ? seed % 2 ? "USDC" : "WBTC" : "SOL",
+    const card = { token, seed, row, age, base, opening, elapsed: 0, volume: row.querySelector(".market strong"),
+      quote: parent ? seed % 2 ? "USDC" : "WBTC" : "SOL",
       badge: row.querySelector("[data-apfx-mark]"), time: row.querySelector(".social strong"),
       bar: row.querySelector(".bond i"), cap: row.querySelector(".market b") };
     row.querySelector(".launchpad").append(PulseKolIcons.create("pump"));
@@ -142,7 +190,7 @@ function createDemoFeed(onTrade, stopAudio) {
     row.addEventListener("click", () => { selected = card; onTrade(); });
     cards.unshift(card);
     root.prepend(row);
-    if (initial) return;
+    if (initialVolume) return;
     const last = cards.pop().row;
     if (reduced.matches) last.remove();
     else {
@@ -156,8 +204,8 @@ function createDemoFeed(onTrade, stopAudio) {
   }
 
   function tick() {
-    elapsed += 500;
-    drawPositions(elapsed >= PulseDevMeter.testMs);
+    meterCard.elapsed += 500;
+    drawPositions(meterCard.elapsed >= PulseDevMeter.testMs);
     if (++ticks % 2 || rows.querySelector(".token:focus-visible")) return;
     for (const card of cards) { card.age++; price(card); }
     if (awaitingPreview || --countdown > 0) return;
@@ -182,8 +230,8 @@ function createDemoFeed(onTrade, stopAudio) {
   }
 
   // Every group of three launches includes a complete original and copy.
-  for (const [id,age,cap,repeat] of [[0,21,7.92], [0,13,3.34,true], [1,7,6.86], [2,2,2.34]]) {
-    launch(id, age, cap, repeat, true);
+  for (const seed of [[0,21,7.92,false,2400], [0,13,3.34,true,1300], [1,7,6.86,false,8000], [2,2,2.34,false,1400]]) {
+    launch(...seed);
   }
   selected = cards[0];
   drawPositions();

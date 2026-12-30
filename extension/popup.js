@@ -3,7 +3,7 @@
   const api = globalThis.browser ?? chrome;
   const el = id => document.getElementById(id);
   const toggles = ["enabled", "sound", "showEmoji", "showName", "showAmount", "fullMotion",
-    "markLaunches", "showQuote", "showTextChanges", "migrationGlow", "migrationSound", "groupAlerts", "devMeter"];
+    "markLaunches", "showQuote", "showTextChanges", "migrationGlow", "migrationSound", "groupAlerts", "devMeter", "realVolume"];
   const params = new URLSearchParams(location.search);
   const inPanel = params.has("panel");
   const detached = inPanel && /^\d+$/.test(params.get("sourceWindow"));
@@ -74,7 +74,7 @@
     picker.close();
     document.documentElement.lang = settings.language;
     el("language").value = settings.language;
-    meterState(meterUntil);
+    for (const [kind, state] of Object.entries(feedTests)) showTest(kind, state.until, state.count);
     el("language-code").textContent = settings.language.toUpperCase();
     for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
     for (const node of document.querySelectorAll("[data-aria]")) node.setAttribute("aria-label", t(node.dataset.aria));
@@ -171,24 +171,28 @@
     placement.bind(trial ? null : layer, profile.placement);
   }
 
-  let meterNotice, meterUntil = 0;
-  function meterState(until = 0, count = 0) {
-    clearTimeout(meterNotice);
+  const feedTests = { meter: {}, volume: {} };
+  function showTest(kind, until = 0, count = 0) {
+    const state = feedTests[kind];
+    clearTimeout(state.timer);
     const active = until > Date.now();
-    meterUntil = active ? until : 0;
-    const button = el("meter-test");
+    state.until = active ? until : 0;
+    state.count = active ? count : 0;
+    const button = el(kind + "-test");
     button.setAttribute("aria-pressed", String(active));
     button.querySelector("span").textContent = t(active ? "hideTest" : "test");
-    el("meter-test-status").textContent = t(active && count ? "meterTestLive" : "meterTestHint", count);
-    if (active) meterNotice = setTimeout(() => meterState(), until - Date.now());
+    el(kind + "-test-status").textContent = t(active && count ? "meterTestLive" : kind + "TestHint", count);
+    if (active) state.timer = setTimeout(() => showTest(kind), until - Date.now());
   }
-  async function testOnPulse(meters = false) {
-    const button = el(meters ? "meter-test" : "test");
-    const result = el(meters ? "meter-test-status" : "test-status");
-    if (meters) meterState(meterUntil);
+  async function testOnPulse(kind) {
+    const button = el(kind ? kind + "-test" : "test");
+    const result = el(button.id + "-status");
+    if (kind) showTest(kind, feedTests[kind].until, feedTests[kind].count);
     const target = side;
     const profile = settings[target];
-    const snapshot = meters ? {
+    const snapshot = kind === "volume" ? {
+      volumePlacement: settings.volumePlacement, volumeColor: settings.volumeColor, language: settings.language
+    } : kind === "meter" ? {
       devPlacement: settings.devPlacement, devStyle: settings.devStyle,
       language: settings.language, fullMotion: settings.fullMotion
     } : {
@@ -205,16 +209,17 @@
       if (!page?.pulse) { result.textContent = t("testOpen"); return; }
       if (page.version !== PulseSettings.version) { result.textContent = t("refresh"); return; }
       const info = await api.tabs.sendMessage(tab.id, {
-        type: meters ? "apfx-meter-test" : "apfx-test", side: target, version: PulseSettings.version, preview: snapshot
+        type: kind ? "apfx-" + kind + "-test" : "apfx-test", target: kind, side: target,
+        version: PulseSettings.version, preview: snapshot
       });
       if (!info?.pulse) result.textContent = info?.stale ? t("refresh") : t("testOpen");
       else if (info.version !== PulseSettings.version) result.textContent = t("refresh");
-      else if (meters) {
-        meterState(info.meterUntil, info.count);
+      else if (kind) {
+        showTest(kind, info[kind + "Until"], info.count);
         if (!info.count && !info.stopped) {
           result.textContent = t("meterTestEmpty");
-          meterNotice = setTimeout(() => meterState(), 2200);
-        } else if (info.count) devPreview();
+          feedTests[kind].timer = setTimeout(() => showTest(kind), 2200);
+        } else if (info.count && kind === "meter") devPreview();
       }
       else if (info.effect !== snapshot[target + ".effect"]) result.textContent = t("testFailed");
       else if (!info.count) result.textContent = t("noCards");
@@ -270,8 +275,10 @@
     }
     if (version === statusId) {
       resume = false;
-      const until = context?.meterUntil || 0;
-      if (!el("meter-test").disabled && until !== meterUntil) meterState(until, context?.meterCount);
+      for (const [kind, test] of Object.entries(feedTests)) {
+        const until = context?.[kind + "Until"] || 0;
+        if (!el(kind + "-test").disabled && until !== test.until) showTest(kind, until, context?.[kind + "Count"]);
+      }
       el("status").textContent = message;
       el("status").dataset.state = state;
       const groups = settings.enabled && settings.groupAlerts;
@@ -366,7 +373,10 @@
     if (section !== "trades") PulseAudio.stop();
     else preview();
     if (section !== "feed") PulseAudio.stopMigration();
-    if (previous !== section && (previous === "feed" || section === "feed")) devPreview();
+    if (previous !== section && (previous === "feed" || section === "feed")) {
+      devPreview();
+      volumePreview();
+    }
   }
 
   const devSample = { row: el("dev-model") };
@@ -394,6 +404,56 @@
     draw();
   }
 
+  const volumeEditor = PulsePlacement((value, resetting) => {
+    settings.volumePlacement = value;
+    if (!resetting) return saveValues({ volumePlacement: value });
+    settings.volumeColor = PulseSettings.defaultVolumeColor;
+    volumePreview();
+    return saveValues({ volumePlacement: value, volumeColor: settings.volumeColor });
+  }, "volume-", PulseSettings.volumeHome, (value, done) => sendLayout("volume", value, done),
+    () => settings.volumeColor !== PulseSettings.defaultVolumeColor);
+  const swatches = document.querySelectorAll("#volume-swatches [data-color]");
+  const colorPicker = el("volume-color"), hexField = el("volume-hex");
+  function paintVolumeColor(color) {
+    el("volume-model").querySelector("b").style.color = color;
+    for (const button of swatches) button.setAttribute("aria-pressed", String(button.dataset.color === color));
+  }
+  function volumePreview() {
+    const active = section === "feed" && settings.realVolume;
+    volumeEditor.bind(active ? el("volume-layer") : null, settings.volumePlacement);
+    colorPicker.value = settings.volumeColor;
+    hexField.value = settings.volumeColor.toUpperCase();
+    paintVolumeColor(settings.volumeColor);
+  }
+  function saveVolumeColor(color) {
+    settings.volumeColor = color;
+    volumePreview();
+    void saveValues({ volumeColor: color });
+  }
+  function setupVolumeColors() {
+    for (const button of swatches) {
+      button.style.setProperty("--swatch", button.dataset.color);
+      button.addEventListener("click", () => saveVolumeColor(button.dataset.color));
+    }
+    // Preview picker changes locally. Write one validated hex value on commit.
+    colorPicker.addEventListener("input", () => {
+      hexField.value = colorPicker.value.toUpperCase();
+      paintVolumeColor(colorPicker.value);
+    });
+    colorPicker.addEventListener("change", () => saveVolumeColor(colorPicker.value));
+    const hex = () => /^#?[a-f\d]{6}$/i.test(hexField.value) && "#" + hexField.value.slice(-6).toLowerCase();
+    hexField.addEventListener("input", () => paintVolumeColor(hex() || settings.volumeColor));
+    hexField.addEventListener("change", () => {
+      const color = hex();
+      if (color) saveVolumeColor(color);
+      else volumePreview();
+    });
+    hexField.addEventListener("keydown", e => {
+      if (e.key === "Escape") { e.preventDefault(); volumePreview(); }
+      if (e.key === "Enter" || e.key === "Escape") hexField.blur();
+    });
+  }
+
   function reflectFloor() {
     el("glow-min").value = settings.glowMinK;
     el("glow-min").disabled = !settings.migrationGlow;
@@ -403,8 +463,10 @@
   function reflectFeed() {
     reflectFloor();
     el("dev-controls").hidden = !settings.devMeter;
+    el("volume-controls").hidden = !settings.realVolume;
     for (const button of styles) button.setAttribute("aria-pressed", String(button.dataset.style === settings.devStyle));
     devPreview();
+    volumePreview();
     el("showQuote").disabled = !settings.markLaunches;
     el("showTextChanges").disabled = !settings.markLaunches;
     PulseQuotes.render(el("delta-example"), "sol", settings.markLaunches && settings.showQuote
@@ -574,7 +636,9 @@
     if (!api.sidePanel?.open && !api.sidebarAction?.open) el("open-panel").dataset.tip = "openWindow";
     localize();
     const registered = api.runtime.getManifest().version;
-    el("version").textContent = "v" + registered;
+    // Keep comparisons on the numeric build so 1.25.x users see the 1.3 release.
+    el("version").textContent = registered === "1.30.0" ? "v1.3" : "v" + registered;
+    el("version").title = "v" + registered;
     if (registered !== PulseSettings.version) {
       await offerExtensionReload();
       return;
@@ -604,8 +668,11 @@
       reflectClip();
     });
     el("test").addEventListener("click", () => testOnPulse());
-    el("meter-test").addEventListener("click", () => testOnPulse(true));
-    el("meter-test").disabled = false;
+    for (const kind of Object.keys(feedTests)) {
+      el(kind + "-test").addEventListener("click", () => testOnPulse(kind));
+      el(kind + "-test").disabled = false;
+    }
+    setupVolumeColors();
     el("replay").addEventListener("click", () => {
       preview(true);
       if (settings.sound) el("listen").click();

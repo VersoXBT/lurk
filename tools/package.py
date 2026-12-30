@@ -36,8 +36,8 @@ KOLS_DIGEST = (
     "d945ee491f843ac96a5fbfb1de4ff9de"
 )
 DEPLOYERS_DIGEST = (
-    "cb238fd6cbfc464555799ef41eef45f6"
-    "3900b0fed98d09faa39d4f048633989f"
+    "9799e998baab20cf16dcc78296a7caa1"
+    "352713c8ad2c8412cfccae2f64e61319"
 )
 # Each tile belongs to a fixed position in that exact catalog.
 PORTRAITS_DIGEST = (
@@ -72,10 +72,10 @@ def audit(paths):
             if hashlib.sha256(text.encode()).hexdigest() != expected:
                 raise ValueError(f"Review the named public preset before packaging {name}")
             entries = json.loads(text)["entries"]
-            count = 164 if deployers else 369
+            count = 186 if deployers else 369
             if len(entries) != count or len(set(addresses)) != count or sorted(e["address"] for e in entries) != sorted(set(addresses)):
                 raise ValueError(f"Invalid wallet preset {name}")
-            if deployers and sum("parent" in e for e in entries) != 119:
+            if deployers and sum("parent" in e for e in entries) != 133:
                 raise ValueError("Review the number of linked side wallets")
         elif addresses:
             raise ValueError(f"Unexpected address-like value in {name}")

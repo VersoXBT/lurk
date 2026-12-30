@@ -2,7 +2,7 @@
 
 // Only the popup and panel mount editing controls. Pulse itself just receives
 // transient layout messages while dragging and one storage write at commit.
-function PulsePlacement(save, prefix = "", home = PulseSettings.placement(), preview) {
+function PulsePlacement(save, prefix = "", home = PulseSettings.placement(), preview, hasCustomStyle) {
   const el = id => document.getElementById(prefix + id);
   const box = el("sample");
   const stage = box.parentElement;
@@ -58,17 +58,17 @@ function PulsePlacement(save, prefix = "", home = PulseSettings.placement(), pre
     el("zoom-in").disabled = value.scale >= zoom.max;
     resize.setAttribute("aria-valuenow", value.scale);
     resize.setAttribute("aria-valuetext", value.scale + "%");
-    reset.disabled = value.x === home.x && value.y === home.y && value.scale === home.scale;
+    reset.disabled = value.x === home.x && value.y === home.y && value.scale === home.scale && !hasCustomStyle?.();
     stage.toggleAttribute("data-snap-x", drag?.kind === "move" && !value.x);
     stage.toggleAttribute("data-snap-y", drag?.kind === "move" && !value.y);
     requestAlign();
   }
 
-  function commit(next) {
+  function commit(next, resetting = false) {
     if (!layer || drag) return;
     render(next);
     preview?.(value, true);
-    void save(value);
+    void save(value, resetting);
   }
 
   function bind(node, saved) {
@@ -145,7 +145,7 @@ function PulsePlacement(save, prefix = "", home = PulseSettings.placement(), pre
   document.addEventListener("keydown", e => {
     if (drag && e.key === "Escape") { e.preventDefault(); finish(false); }
   });
-  reset.addEventListener("click", () => commit(home));
+  reset.addEventListener("click", () => commit(home, true));
   el("zoom-in").addEventListener("click", () => commit({ ...value, scale: value.scale + 5 }));
   el("zoom-out").addEventListener("click", () => commit({ ...value, scale: value.scale - 5 }));
   move.addEventListener("keydown", e => {

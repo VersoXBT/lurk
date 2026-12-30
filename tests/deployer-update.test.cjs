@@ -13,7 +13,7 @@ const [, mains, sides] = settings.match(/devCatalog = Object\.freeze\(\{ mains: 
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "presets/solana/devs.json"), "utf8"));
 const digest = v => createHash("sha256").update(JSON.stringify(v)).digest("hex");
 
-for (const size of [36, 145]) {
+for (const size of [36, 145, 164]) {
   test("Update and Deactivate preserve personal entries from the " + size + "-wallet catalog",
     () => checkUpdate(size));
 }
@@ -21,16 +21,20 @@ for (const size of [36, 145]) {
 async function checkUpdate(size) {
   const previous = catalog.entries.slice(0, size);
   const appended = catalog.entries.slice(size);
-  const owner = { id: 42, name: (size === 36 ? "Pulse Devs · SOL" : "Pulse Deployers") + " #000000000000" };
+  const owner = { id: 42, name: (size === 36 ? "Pulse Devs · SOL" : size === 145 ? "Pulse Deployers" : "Lurk Deployers") + " #000000000000" };
   const protectedRows = new Map();
   const accounts = new Map();
   const receipt = { id: 42, group: owner.name, catalogSize: size, stamps: {} };
   const saved = { solDevReceipts: [receipt] };
   const addedSides = appended.filter(r => r.parent);
   // One of the newly available sides is already tracked privately.
-  const candidates = size === 145 ? addedSides.slice(1) : addedSides;
+  const candidates = size === 164 ? appended.filter(r => r !== addedSides[0] && r !== appended[0]) :
+    size === 145 ? addedSides.slice(1) : addedSides;
   assert.ok(candidates.length);
-  assert.ok(candidates.some(r => previous.some(p => p.address === r.parent)));
+  if (size === 164) {
+    assert.ok(candidates.some(r => !r.parent));
+    assert.ok(candidates.some(r => r.parent && candidates.some(p => p.address === r.parent)));
+  } else assert.ok(candidates.some(r => previous.some(p => p.address === r.parent)));
   const row = (v, ids, name = v.name) => ({ address: v.address, ids, name, settings: [v.emoji, 1, 1],
     created: new Date().toISOString() });
   for (const entry of previous) {

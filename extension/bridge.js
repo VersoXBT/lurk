@@ -410,9 +410,9 @@
   const developers = (() => {
     const tables = new Map(["newPairs", "finalStretch", "migrated"].map(name =>
       [name, { pairs: new Map(), revision: null }]));
-    const fields = ["tokenAddress", "devAddress", "supply", "launchInfo", "devHoldsPercent", "devSold"];
+    const fields = ["tokenAddress", "devAddress", "supply", "launchInfo", "devHoldsPercent", "devSold", "volume"];
     let port, watching = false, published = "", queued = false, currentWorker;
-    let lastMembership = -1, sideTracking = false;
+    let lastMembership = -1, sideTracking = false, volumeTracking = false;
     let creators;
 
     // A trade can arrive before its Pulse row, or on a different pool after
@@ -449,8 +449,8 @@
       return Number.isFinite(value) && value >= 0 ? value : null;
     }
 
-    // The tracker has token quantities, not a position per side. Project only
-    // the configured public addresses. Never retain a wire row or native funds.
+    // One bounded ledger for SIDES and Real V. Store only public trade quantities
+    // and execution values, never a whole wire row or any account balances.
     const sides = (() => {
       const knownDevs = new Set(), owners = new Map(), groups = new Map();
       let waiting = [];
@@ -482,6 +482,29 @@
         return a.time - b.time || a.slot - b.slot || a.tx - b.tx || a.outer - b.outer || a.leg - b.leg;
       }
 
+      function magnitude(value) {
+        return amount(typeof value === "number" ? Math.abs(value) :
+          typeof value === "string" ? value.replace(/^-/, "") : null);
+      }
+
+      function conflictingAmounts(a, b) {
+        return a != null && b != null && Math.abs(a - b) > Math.max(a, b) * 1e-8;
+      }
+
+      // Axiom normalizes Solana swaps to SOL even for other quote mints.
+      // A raw quote quantity is never a SOL or USD amount. Only use it with
+      // an explicit USD price from that same execution.
+      function tradeValue(units, native, usd, priceNative, priceUsd, quote, quotePriceUsd) {
+        const nativePrice = amount(priceNative), dollarPrice = amount(priceUsd);
+        const sol = magnitude(native) || units * nativePrice;
+        const dollars = magnitude(usd) || (nativePrice > 0 && sol ? sol / nativePrice : units) * dollarPrice ||
+          magnitude(quote) * amount(quotePriceUsd);
+        return {
+          sol: Number.isFinite(sol) && sol > 0 ? sol : null,
+          usd: Number.isFinite(dollars) && dollars > 0 ? dollars : null
+        };
+      }
+
       function fold(book) {
         const fills = [...book.fills.values()].sort(order);
         let first = "", initial = 0, left = 0;
@@ -509,9 +532,13 @@
 
       function apply(fill, wallets) {
         const { wallet, mint, signature, kind, leg, outer, network } = fill;
-        if (!wallets.has(wallet) || !wallets.has(owners.get(wallet))) return;
+        if (!wallets.has(wallet)) return;
+        const creator = creatorOf("sol:" + mint);
+        const dev = creator === wallet ? wallet : owners.get(wallet);
+        if (!dev || !wallets.has(dev) || creator != null && dev !== creator) return;
+        if (dev === wallet && (!volumeTracking || !fill.trade)) return;
         // Evict an entire mint together, never one wallet from a denominator.
-        const key = owners.get(wallet) + ":" + mint;
+        const key = dev + ":" + mint;
         let group = groups.get(key);
         if (!group) {
           if (groups.size >= MAX_GROUPS) {
@@ -519,7 +546,7 @@
             groups.delete(oldest);
             history.forget(oldest);
           }
-          group = { wallets: new Map() };
+          group = { dev, wallets: new Map() };
         }
         if (!group.wallets.has(wallet)) group.wallets.set(wallet, { fills: new Map(), sources: new Map() });
         const book = group.wallets.get(wallet);
@@ -536,10 +563,33 @@
             for (const prior of book.fills.values()) {
               if (prior.signature !== signature || prior.kind !== "buy" || prior.first) continue;
               prior.first = book.dirty = group.changed = true;
+              group.gross = undefined;
               schedule();
             }
           }
-          if (book.fills.has(id) || book.sources.get(tx) !== network) return;
+          if (book.fills.has(id) || book.sources.get(tx) !== network) {
+            // Fill in a missing price on an overlapping history/live swap.
+            // Never match two different legs by signature alone.
+            const prior = book.fills.get(id);
+            if (network === -1 && book.sources.get(tx) === -1 && prior &&
+                (prior.units !== fill.units || prior.kind !== fill.kind ||
+                 conflictingAmounts(prior.trade.sol, fill.trade.sol) ||
+                 conflictingAmounts(prior.trade.usd, fill.trade.usd))) {
+              // Ambiguous unindexed legs cannot safely be added or collapsed.
+              book.ambiguous = true;
+              group.gross = undefined;
+              schedule();
+            }
+            if (prior?.trade && fill.trade && prior.units === fill.units && prior.kind === fill.kind) {
+              if (prior.trade.sol === null && fill.trade.sol || prior.trade.usd === null && fill.trade.usd) {
+                prior.trade.sol ??= fill.trade.sol;
+                prior.trade.usd ??= fill.trade.usd;
+                group.gross = undefined;
+                schedule();
+              }
+            }
+            return;
+          }
         }
         groups.delete(key);
         groups.set(key, group);
@@ -552,17 +602,18 @@
           book.fills.set(id, fill);
           book.dirty = true;
         }
-        group.changed = true;
-        group.canExit = true;
+        group.gross = undefined;
+        if (dev !== wallet) group.changed = group.canExit = true;
         schedule();
       }
 
       // The token page's watched-trader history is independent of the live
       // feed. Project it into the same ledger, never through deliver().
-      function restore(rows, { mint, traders }, wallets) {
+      function restore(rows, { mint, traders, dev }, wallets) {
         if (!Array.isArray(rows) || rows.length > MAX_FILLS * traders.length) return false;
         const fills = [];
         const marked = new Set();
+        let complete = true;
         for (const row of rows) {
           if (!row || !traders.includes(row.walletAddress) || row.isIntermediate ||
               row.tokenAddress != null && row.tokenAddress !== mint) continue;
@@ -573,14 +624,22 @@
           const time = typeof stamp === "number" ? (stamp < 1e11 ? stamp * 1000 : stamp) : Date.parse(stamp);
           const detail = typeof row.detailedType === "string" ? row.detailedType.toLowerCase() : "";
           const all = type === "sell" && (row.isSellAll === true || detail === "sell all");
-          const first = row.isFirstBuy === true || detail === "first buy";
-          if (type === "buy" && (first || row.isFirstBuy === false || detail === "buy more")) marked.add(wallet);
-          const qty = row.amountToken;
-          const units = amount(typeof qty === "number" ? Math.abs(qty) : typeof qty === "string" ? qty.replace(/^-/, "") : null);
+          // Preserve the distinction between an omitted marker and a rebuy.
+          const first = detail === "first buy" ? true : detail === "buy more" ? false :
+            typeof row.isFirstBuy === "boolean" ? row.isFirstBuy : undefined;
+          if (type === "buy" && first !== undefined) marked.add(wallet);
+          const units = magnitude(row.amountToken);
           if (typeof signature !== "string" || signature.length < 32 || signature.length > 100 ||
-              !Number.isFinite(time) || time <= 0 || time > Date.now() + 20000 || !(units > 0 || all)) return false;
+              !Number.isFinite(time) || time <= 0 || time > Date.now() + 20000 || !(units > 0 || all)) {
+            if (wallet !== dev) return false;
+            // A bad deployer record must not discard valid side positions.
+            complete = false;
+            continue;
+          }
           const leg = Number.isSafeInteger(row.instructionIndex) ? row.instructionIndex : null;
           fills.push({ wallet, mint, signature, units, time, kind: all ? "all" : type,
+            trade: tradeValue(units, row.amountNative ?? row.totalSol, row.amountUsd ?? row.totalUsd,
+              row.transactionPriceNative, row.transactionPriceUsd, row.amountQuote ?? row.totalQuote, row.quoteTokenPriceUsd),
             first, live: false, network: leg === null ? -1 : 8, outer: 0, leg: leg ?? 0,
             slot: Number.isSafeInteger(row.slot) ? row.slot : 0, tx: Number.isSafeInteger(row.txIndex) ? row.txIndex : 0 });
         }
@@ -590,11 +649,11 @@
         const seen = new Set();
         fills.sort(order);
         for (const fill of fills) {
-          if (fill.kind === "buy" && !marked.has(fill.wallet) && !seen.has(fill.wallet)) fill.first = true;
+          if (fill.wallet !== dev && fill.kind === "buy" && !marked.has(fill.wallet) && !seen.has(fill.wallet)) fill.first = true;
           seen.add(fill.wallet);
           apply(fill, wallets);
         }
-        return true;
+        return { complete };
       }
 
       const history = (() => {
@@ -613,6 +672,14 @@
           checked.clear();
           denied = false;
         }
+        function volumeMode(on) {
+          // A full history already contains the tracked side wallets. Keep
+          // their readings on screen when only Real V is switched off.
+          cancel();
+          planned = null;
+          wanted.clear();
+          if (on) checked.clear();
+        }
         function cards(text) {
           if (typeof text !== "string" || text.length > 80000) return;
           let rows;
@@ -626,7 +693,7 @@
           const wallets = lists.get("sol")?.wallets;
           return watching && !port.isConnected && livePulse() && !heldUntil && mounted.has(job.mint) &&
             creatorOf("sol:" + job.mint) === job.dev && wallets?.has(job.dev) &&
-            job.traders.every(wallet => wallets.has(wallet) && owners.get(wallet) === job.dev);
+            job.traders.every(wallet => wallets.has(wallet) && (wallet === job.dev || owners.get(wallet) === job.dev));
         }
         // Rebuild only on card, creator or tracker changes, never on MC ticks.
         function plan() {
@@ -637,21 +704,25 @@
           wanted.clear();
           for (const mint of mounted) {
             const dev = creatorOf("sol:" + mint);
-            if (!knownDevs.has(dev) || !wallets.has(dev)) continue;
+            if (!dev || !wallets.has(dev)) continue;
             const traders = [];
-            for (const [wallet, owner] of owners) if (owner === dev && wallets.has(wallet)) traders.push(wallet);
-            if (!traders.length) continue;
+            if (knownDevs.has(dev)) {
+              for (const [wallet, owner] of owners) if (owner === dev && wallets.has(wallet)) traders.push(wallet);
+            }
+            if (!traders.length && !volumeTracking) continue;
             const key = dev + ":" + mint;
             const id = key + ":" + traders.join(",");
+            if (volumeTracking) traders.unshift(dev);
             const cached = checked.get(key);
             const done = cached?.id === id && cached.until > Date.now();
+            if (!done && !old.has(id)) checked.delete(key);
             wanted.set(id, old.get(id) || { key, id, mint, dev, traders, done, attempts: 0 });
           }
           planned = { mounted, wallets, creators };
           if (active && !wanted.has(active.id)) cancel();
           pump();
         }
-        // One request for all tracked sides of a mounted token, one in flight
+        // One request for the tracked creator and sides of a mounted token, one in flight
         // per tab. Timeouts and rate limits must never stop the live tracker.
         function pump() {
           if (timer || active || denied || !watching || heldUntil || !livePulse()) return;
@@ -691,10 +762,12 @@
             if (Number(response.headers.get("Content-Length")) > 4000000) return;
             const body = await response.text();
             if (active !== job || controller.signal.aborted || !eligible(job) || body.length > 4000000) return;
-            if (restore(JSON.parse(body), job, lists.get("sol").wallets)) {
+            const result = restore(JSON.parse(body), job, lists.get("sol").wallets);
+            if (result) {
               checked.delete(key);
-              checked.set(key, { id, until: Date.now() + 120000 });
+              checked.set(key, { id, complete: result.complete, until: Date.now() + 120000 });
               if (checked.size > MAX_GROUPS) checked.delete(checked.keys().next().value);
+              schedule();
             }
           } catch { retry = true; }
           finally {
@@ -721,8 +794,21 @@
           checked.delete(key);
           planned = null;
         }
-        return { reset, cards, plan, park, forget };
+        function ready(key) {
+          const cached = checked.get(key);
+          return !!cached?.complete && wanted.has(cached.id);
+        }
+        return { reset, cards, plan, park, forget, ready, volumeMode };
       })();
+
+      function changeVolume(on) {
+        history.volumeMode(on);
+        for (const [key, group] of groups) {
+          if (!group.wallets.delete(group.dev)) continue;
+          if (!group.wallets.size) groups.delete(key);
+          group.gross = undefined;
+        }
+      }
 
       function reconcile() {
         const list = lists.get("sol");
@@ -730,10 +816,11 @@
         if (!list.wallets) { history.reset(); return; }
         for (const [key, group] of groups) {
           for (const wallet of group.wallets.keys()) {
-            if (list.wallets.has(wallet) && list.wallets.has(owners.get(wallet))) continue;
+            if (list.wallets.has(wallet) && list.wallets.has(group.dev)) continue;
             group.wallets.delete(wallet);
             history.forget(key);
             group.changed = true;
+            group.gross = undefined;
             group.canExit = false;
           }
           if (!group.wallets.size) groups.delete(key);
@@ -748,14 +835,16 @@
         if (!list || list.error === "auth" || list.error === "denied") return;
         const now = Date.now();
         function add(row, wallet, mint, kind, units, historical) {
-          if (!owners.has(wallet) || !address(mint, "sol")) return;
+          if (!address(mint, "sol")) return;
           const transfer = row[0] === 2;
+          if (!owners.has(wallet) && (transfer || wallet !== creatorOf("sol:" + mint))) return;
           const signature = row[transfer ? 4 : 3];
           if (typeof signature !== "string" || signature.length < 32 || signature.length > 100) return;
           const time = typeof row[1] === "number" ? (row[1] < 1e11 ? row[1] * 1000 : row[1]) : Date.parse(row[1]);
           if (!Number.isFinite(time) || time > now + 20000 || now - time > (historical ? 86400000 : 20000)) return;
           const index = n => Number.isSafeInteger(row[n]) ? row[n] : 0;
           const fill = { wallet, mint, kind, time, signature, network, live: !historical && !heldUntil && watching,
+            trade: transfer ? null : tradeValue(units, row[11], row[12], row[8], row[9]),
             first: !transfer && (row[4] === 2 || row[36] === true), units,
             leg: index(transfer ? 11 : 30), outer: network === 0 ? index(transfer ? 10 : 31) : 0,
             slot: network === 8 ? index(transfer ? 10 : 31) : 0,
@@ -770,8 +859,9 @@
             for (const item of row[2]) read(item, true);
             return;
           }
-          if (row[0] === 1 && row.length >= 39 && owners.has(row[2])) {
-            const detail = row[4], units = amount(typeof row[10] === "number" ? Math.abs(row[10]) : row[10]);
+          if (row[0] === 1 && row.length >= 39 && (owners.has(row[2]) ||
+              volumeTracking && (!list.wallets || list.wallets.has(row[2])) && creatorOf("sol:" + row[6]) === row[2])) {
+            const detail = row[4], units = magnitude(row[10]);
             const all = detail === 4 || detail === 3 && network === 8 && row[40] === true;
             const kind = detail === 1 || detail === 2 ? "buy" : all ? "all" : detail === 3 ? "sell" : "";
             if (!kind) return;
@@ -793,11 +883,12 @@
         const group = groups.get(dev + ":" + mint);
         if (!group) return null;
         // Recompute only dirty positions, at most once per painted frame.
-        if (!group.changed) return group.value;
+        if (!group.changed) return group.value ?? null;
         group.changed = false;
         group.value = null;
         let basis = 0, current = 0, last;
-        for (const book of group.wallets.values()) {
+        for (const [wallet, book] of group.wallets) {
+          if (wallet === dev) continue;
           if (book.dirty) fold(book);
           if (!book.position) return null;
           const pos = book.position;
@@ -812,7 +903,49 @@
         if (Number.isFinite(value)) group.value = value;
         return group.value;
       }
-      return { setLinks, consume, reset, reconcile, remaining, history };
+      // Volume is gross turnover. A sell adds to the excluded sum, even
+      // after both position bars disappear. Transfers never enter this sum.
+      function turnover(pair) {
+        const key = pair.devAddress + ":" + pair.tokenAddress;
+        const group = groups.get(key);
+        if (!group || !history.ready(key)) return null;
+        if (group.gross === undefined) {
+          let sol = 0, usd = 0, usdOnly = 0, launch;
+          for (const [wallet, book] of group.wallets) {
+            if (!book.fills || book.ambiguous) return group.gross = null;
+            let first;
+            for (const fill of book.fills.values()) {
+              if (!fill.trade) continue;
+              if (!first || order(fill, first) < 0) first = fill;
+              if (fill.trade.sol != null) sol += fill.trade.sol;
+              else usdOnly += fill.trade.usd ?? NaN;
+              usd += fill.trade.usd ?? NaN;
+            }
+            if (wallet === pair.devAddress) launch = first;
+            else if (first && !first.first) return group.gross = null;
+          }
+          group.gross = { sol, usd, usdOnly, launch };
+        }
+        const gross = group.gross;
+        if (!gross) return null;
+        // Only an omitted first-buy flag allows a launch-quantity fallback.
+        if (pair.initial !== 0) {
+          const launch = gross.launch;
+          if (launch?.kind !== "buy") return null;
+          const matchesLaunch = pair.initial > 0 && Math.abs(launch.units / pair.initial - 1) < 1e-6;
+          if (!(launch.first ?? matchesLaunch)) return null;
+        }
+        // Pulse multiplies the worker's SOL volume by the current SOL/USD
+        // rate. Apply the same rate via the exact rendered V where possible.
+        if (pair.volume > 0 && Number.isFinite(gross.sol) && gross.sol > 0 && Number.isFinite(gross.usdOnly)) {
+          const share = gross.sol / pair.volume;
+          // Some fills only have an execution value in dollars. Subtract
+          // precisely that subset after the native portion has been converted.
+          return gross.usdOnly ? { share, usd: gross.usdOnly } : { share };
+        }
+        return Number.isFinite(gross.usd) && gross.usd > 0 ? { usd: gross.usd } : null;
+      }
+      return { setLinks, consume, reset, reconcile, remaining, turnover, history, changeVolume };
     })();
 
     function project(pair, set, unset) {
@@ -849,9 +982,12 @@
           // A side can still hold after the creator sold or if the worker
           // hasn't sent its launch data yet. Never infer one from the other.
           const percent = valid ? held * (supply / initial) : null;
-          if (!Number.isFinite(percent) && side === null) continue;
+          const volume = volumeTracking && chain === "sol" ? sides.turnover(pair) : null;
+          if (!Number.isFinite(percent) && side === null && !volume) continue;
           const remaining = Number.isFinite(percent) && (percent > 0 || pair.sold) ? percent : null;
-          rows.push([table + ":" + chain + ":" + tokenAddress, devAddress, remaining, side, valid]);
+          const row = [table + ":" + chain + ":" + tokenAddress, devAddress, remaining, side, valid];
+          if (volume) row.push(volume);
+          rows.push(row);
         }
       }
       const text = JSON.stringify(rows);
@@ -913,7 +1049,7 @@
         const patch = op.set;
         if (op.type !== "remove" && (!patch || typeof patch !== "object" ||
             !("devHoldsPercent" in patch || "devSold" in patch || "devAddress" in patch ||
-              "supply" in patch || "launchInfo" in patch || "tokenAddress" in patch ||
+              "supply" in patch || "launchInfo" in patch || "tokenAddress" in patch || "volume" in patch ||
               op.unset?.length && fields.some(k => op.unset.includes(k))))) continue;
         const key = (op.chain === "sol-v2" ? "sol" : op.chain) + ":" + op.pairAddress;
         const pair = pairs.get(key);
@@ -963,7 +1099,12 @@
         if (watching && !port.isConnected) sides.history.cards(event.detail);
       });
       port.addEventListener("watch-dev", event => {
-        watching = event.detail === "on" && !port.isConnected;
+        watching = (event.detail === "on" || event.detail === "meters") && !port.isConnected;
+        if (watching && volumeTracking !== (event.detail === "on")) {
+          volumeTracking = event.detail === "on";
+          // Never continue a turnover total across a disabled interval.
+          sides.changeVolume(volumeTracking);
+        }
         if (!watching) sides.history.park();
         if (watching) sideTracking = true;
         else if (livePulse() || event.detail === "off") {

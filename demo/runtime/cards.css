@@ -1,3 +1,38 @@
+/* Keep the volume in the same right-hand column as Pulse's V and MC. */
+[data-apfx-real-v] {
+  position: absolute;
+  right: 14px;
+  width: max-content;
+  z-index: 5;
+  visibility: hidden;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  pointer-events: none !important;
+  user-select: none !important;
+  font: 500 11px/16px Inter, system-ui, sans-serif;
+  color: #9ca4bb;
+  font-variant-numeric: tabular-nums;
+}
+[data-apfx-real-v][data-apfx-real-manual] {
+  right: auto;
+  text-shadow: 0 1px 3px #060911, 0 0 4px #060911;
+}
+[data-apfx-real-test]::before {
+  content: attr(data-apfx-real-test);
+  color: #adbaff;
+  font-size: 9px;
+  font-weight: 650;
+  text-transform: uppercase;
+  margin-right: 5px;
+}
+[data-apfx-real-v] > b {
+  margin-left: 1px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #f1f4ff;
+  pointer-events: none !important;
+}
+
 /* The dev meter is outside the layout and leaves every hit target untouched. */
 :is([data-apfx-dev],[data-apfx-sides]), :is([data-apfx-dev],[data-apfx-sides]) * {
   pointer-events: none !important;

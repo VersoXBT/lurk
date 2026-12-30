@@ -28,7 +28,7 @@ async function fixture(directory = { trackedWallets: [[wallet, "Demo", ""]] }, f
     },
     async fetch(url, options) {
       log.reads++;
-      if (options?.signal && fallback) return fallback(options.signal);
+      if (options?.signal && fallback) return fallback(options.signal, options);
       return { ok: true, clone: () => ({ json: async () => directory }) };
     }
   };
@@ -140,6 +140,179 @@ function frame(side, at = Date.now()) {
   row[11] = 1.25;
   return { kind: "frame", text: JSON.stringify([8, [row]]) };
 }
+
+const linked = "T".repeat(42);
+const nextFrame = () => new Promise(resolve => setImmediate(resolve));
+function execution(id, trader, type, fields = {}) {
+  return { walletAddress: trader, signature: id.repeat(80), type, tokenAddress: mint,
+    createdAt: Date.now() - 1000, instructionIndex: 1, amountToken: 100, ...fields };
+}
+
+async function volumeFixture(history, quote = "SOL", trackSide = true, mode = "on") {
+  const requests = [], updates = [];
+  const { window, document, clock, log } = await fixture(undefined, (_, options) => {
+    requests.push(JSON.parse(options.body));
+    return { ok: true, headers: { get: () => null }, text: async () => JSON.stringify(history) };
+  });
+  const port = new EventTarget();
+  document.dispatchEvent(Object.assign(new Event("pulse-signals:bind", { cancelable: true }), { relatedTarget: port }));
+  port.addEventListener("dev-rows", event => updates.push(JSON.parse(event.detail)));
+  const emit = (name, data) => port.dispatchEvent(new CustomEvent(name, { detail: JSON.stringify(data) }));
+  if (trackSide) emit("sync-sol", [[wallet, "Example", ""], [linked, "Side", ""]]);
+  emit("side-links", [[linked, wallet]]);
+  const worker = new window.Worker("/workers/PulseWorker.unified.js");
+  const item = { pairAddress: "pool", tokenAddress: mint, devAddress: wallet, volume: 80,
+    quoteTokenTicker: quote, supply: 1000, launchInfo: { devBuyToken: 100 }, devHoldsPercent: 6 };
+  message(worker, { type: "TABLE_REPLACE", table: "newPairs", revision: 1, items: [{ chain: "sol-v2", row: item }] });
+  const watch = detail => port.dispatchEvent(new CustomEvent("watch-dev", { detail }));
+  watch(mode);
+  emit("side-mints", [mint]);
+  const feed = new window.SharedWorker(workerPath, "eucalyptus-unified");
+  function send(rows, network = 8) {
+    message(feed.port, { kind: "frame", text: JSON.stringify([network, rows]) });
+  }
+  function trade(id, trader, kind, sol, usd, leg = 1) {
+    const row = Array(44).fill(null);
+    row.splice(0, 7, 1, clock.now(), trader, id.repeat(80), kind, "pool", mint);
+    row[10] = 100; row[11] = sol; row[12] = usd; row[13] = 12345; row[30] = leg;
+    return row;
+  }
+  await nextFrame();
+  await nextFrame();
+  return { emit, watch, send, trade, log, clock, requests, latest: () => updates.at(-1)[0] };
+}
+
+test("meter-only mode skips deployer history and keeps SIDES when Real V is turned off", async () => {
+  const history = [execution("A", wallet, "buy", { amountNative: 5 }),
+    execution("B", linked, "buy", { amountNative: 7 })];
+  const meters = await volumeFixture(history, "SOL", true, "meters");
+  assert.deepEqual(meters.requests, [{ tokenAddress: mint, traders: [linked] }]);
+  assert.deepEqual(meters.latest().slice(2), [60, 100, true]);
+  const solo = await volumeFixture(history, "SOL", false, "meters");
+  assert.deepEqual(solo.requests, []);
+  const both = await volumeFixture(history);
+  assert.deepEqual(both.latest()[5], { share: 12 / 80 });
+  both.watch("meters");
+  await nextFrame();
+  assert.deepEqual(both.latest().slice(2), [60, 100, true]);
+  assert.equal(both.requests.length, 1);
+
+  // A deployer sale while Real V is disabled must be picked up exactly
+  // once on re-enable. The side ledger stays mounted across both switches.
+  history.push(execution("C", wallet, "sell", { amountNative: 2, isSellAll: true }));
+  both.watch("on");
+  await nextFrame();
+  assert.deepEqual(both.latest().slice(2), [60, 100, true]);
+  const [resume, wait] = [...both.clock.timers].find(([, ms]) => ms === 1200);
+  both.clock.advance(wait);
+  both.clock.timers.delete(resume);
+  resume();
+  await nextFrame();
+  await nextFrame();
+  assert.equal(both.requests.length, 2);
+  assert.deepEqual(both.latest().slice(2), [60, 100, true, { share: 14 / 80 }]);
+});
+
+test("Real V never treats an explicit rebuy of the launch quantity as the launch", async () => {
+  for (const fields of [{ detailedType: "Buy More" }, { isFirstBuy: false }]) {
+    const { latest } = await volumeFixture([
+      execution("A", wallet, "buy", { amountNative: 2, ...fields }),
+      execution("B", linked, "buy", { amountNative: 3 })
+    ]);
+    assert.deepEqual(latest().slice(2), [60, 100, true]);
+  }
+});
+
+test("Real V hides conflicting unindexed fills but still deduplicates exact repeats", async () => {
+  for (const field of ["amountNative", "amountUsd"]) {
+    const buy = execution("A", wallet, "buy", { instructionIndex: null, [field]: 2 });
+    const repeat = await volumeFixture([buy, buy]);
+    assert.deepEqual(repeat.latest()[5], field === "amountNative" ? { share: 2 / 80 } : { usd: 2 });
+    const conflict = await volumeFixture([buy, { ...buy, [field]: 3 }]);
+    assert.equal(conflict.latest()[5], undefined);
+  }
+});
+
+test("Real V excludes gross turnover exactly once across both feeds, history and multiple legs", async () => {
+  const buy = execution("A", wallet, "buy", { amountNative: "10", amountUsd: 900 });
+  const sideBuy = execution("B", linked, "buy", { amountNative: 6 });
+  const { send, trade, log, requests, latest } = await volumeFixture([sideBuy, buy, buy], "TSLA");
+  assert.deepEqual(requests, [{ tokenAddress: mint, traders: [wallet, linked] }]);
+  assert.equal(log.trades.length, 0);
+  assert.deepEqual(latest().slice(2), [60, 100, true, { share: 16 / 80 }]);
+  send([trade("A", wallet, 2, 10, 900, 9)], 0);
+  send([trade("B", linked, 2, 6, 540), trade("C", wallet, 3, -2, -180),
+    trade("C", wallet, 3, 1, 90, 2), trade("D", linked, 4, 5, 450)]);
+  send([trade("C", wallet, 3, -3, 270, 3), trade("D", linked, 4, 5, 450)], 0);
+  const transfer = Array(24).fill(null);
+  transfer.splice(0, 5, 2, Date.now(), wallet, linked, "E".repeat(80));
+  transfer[7] = 10; transfer[11] = 1; transfer[13] = mint;
+  send([transfer]);
+  await nextFrame();
+  assert.deepEqual(latest().slice(2), [60, 10, true, { share: 24 / 80 }]);
+  assert.equal(requests.length, 1);
+});
+
+test("Real V accepts normalized USD and execution prices for custom quotes, never raw quote units", async () => {
+  for (const [quote, fields] of [
+    ["TSLA", { amountQuote: 2, quoteTokenPriceUsd: 300 }],
+    ["SPACEX", { amountToken: 100, transactionPriceUsd: "6", amountQuote: 9900 }],
+    ["USDC", { amountUsd: "600", amountQuote: 601 }]
+  ]) {
+    const { send, trade, latest } = await volumeFixture([
+      execution("A", wallet, "buy", fields), execution("B", linked, "buy", { amountUsd: 100 }),
+      execution("C", linked, "sell", { amountUsd: -50, isSellAll: true })
+    ], quote);
+    assert.deepEqual(latest()[5], { usd: 750 }, quote);
+    const sale = trade("D", wallet, 4, null, -150);
+    send([sale]);
+    await nextFrame();
+    assert.deepEqual(latest()[5], { usd: 900 });
+    const missing = trade("E", wallet, 1, null, null);
+    send([missing]);
+    await nextFrame();
+    assert.equal(latest()[5], undefined, "unpriced raw quotes cannot be subtracted");
+    missing[9] = 2;
+    send([missing]);
+    await nextFrame();
+    assert.deepEqual(latest()[5], { usd: 1100 });
+  }
+});
+
+test("Real V handles a tracked creator alone and drops stale values on changes", async () => {
+  const { requests, latest, emit } = await volumeFixture([
+    execution("A", wallet, "buy", { amountNative: 5 }),
+    execution("B", linked, "buy", { amountNative: 7 })
+  ], "SOL", false);
+  assert.deepEqual(requests, [{ tokenAddress: mint, traders: [wallet] }]);
+  assert.deepEqual(latest().slice(2), [60, null, true, { share: 5 / 80 }]);
+  emit("sync-sol", [[wallet, "Example", ""], [linked, "Side", ""]]);
+  await nextFrame();
+  assert.equal(latest()[5], undefined);
+  emit("sync-sol", [[linked, "Side", ""]]);
+  await nextFrame();
+  assert.equal(latest(), undefined);
+});
+
+test("Real V converts native and USD-only legs independently and survives a full exit", async () => {
+  const { latest, trade, send } = await volumeFixture([
+    execution("A", wallet, "buy", { amountNative: 3, isFirstBuy: true }),
+    execution("B", linked, "buy", { amountQuote: 4, quoteTokenPriceUsd: 50 })
+  ], "SPACEX");
+  assert.deepEqual(latest()[5], { share: 3 / 80, usd: 200 });
+  send([trade("C", wallet, 4, 7, 725), trade("D", linked, 4, null, 250)]);
+  await nextFrame();
+  assert.equal(latest()[3], 0);
+  assert.deepEqual(latest()[5], { share: 10 / 80, usd: 450 });
+});
+
+test("a missing launch buy or a malformed creator fill must not break SIDES or overstate Real V", async () => {
+  for (const dev of [[], [execution("A", wallet, "buy", { amountToken: 30, amountNative: 8, isFirstBuy: false })],
+    [execution("A", wallet, "buy", { amountNative: 8 }), execution("B", wallet, "sell", { createdAt: "bad" })]]) {
+    const { latest } = await volumeFixture([...dev, execution("C", linked, "buy", { amountNative: 3 })]);
+    assert.deepEqual(latest().slice(2), [60, 100, true]);
+  }
+});
 
 test("a rate-limited refresh still delivers the triggering fill for a cached wallet once", async () => {
   const { window, log, clock } = await fixture(undefined, () => ({

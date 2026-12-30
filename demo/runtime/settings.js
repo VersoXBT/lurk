@@ -19,8 +19,8 @@ const PulseSettings = (() => {
   };
   // Identify the scripts actually executing. An unpacked popup can read new files
   // while getManifest() and the registered content scripts still belong to an older release.
-  const version = "1.25.2";
-  const devCatalog = Object.freeze({ mains: 45, sides: 119 });
+  const version = "1.30.0";
+  const devCatalog = Object.freeze({ mains: 53, sides: 133 });
   // Only extension-generated Solana folders have the randomized suffix.
   function presetGroup(name) {
     if (/^(?:Axiom|Pulse|Lurk) KOLs · SOL #[a-f0-9]{12}$/.test(name)) return "kol";
@@ -40,7 +40,7 @@ const PulseSettings = (() => {
     enabled: true, sound: true, fullMotion: false,
     showEmoji: true, showName: true, showAmount: false,
     markLaunches: true, showQuote: true, showTextChanges: true, migrationGlow: true, migrationSound: true, groupAlerts: true,
-    devMeter: true
+    devMeter: true, realVolume: true
   };
   const meterStyles = ["flow", "pulse", "steps"];
   const sides = ["buy", "sell"];
@@ -50,6 +50,8 @@ const PulseSettings = (() => {
   // The preview represents the default free space between audit stats and Buy.
   // Reset returns the live meter to automatic per-row positioning.
   const devHome = Object.freeze({ x: .3, y: .65, scale: 100 });
+  const volumeHome = Object.freeze({ x: .95, y: -.16, scale: 100 });
+  const defaultVolumeColor = "#f1f4ff";
   function placement(value, home) {
     const axis = (n, fallback = 0) => Number.isFinite(n) ? Math.round(Math.max(-1, Math.min(1, n)) * 1000) / 1000 : fallback;
     return {
@@ -57,7 +59,7 @@ const PulseSettings = (() => {
       scale: Number.isFinite(value?.scale) ? Math.max(zoom.min, Math.min(zoom.max, Math.round(value.scale))) : 100
     };
   }
-  const keys = ["settings", "language", "devStyle", "devPlacement", "glowMinK", ...Object.keys(shared), ...sides.flatMap(side =>
+  const keys = ["settings", "language", "devStyle", "devPlacement", "volumePlacement", "volumeColor", "glowMinK", ...Object.keys(shared), ...sides.flatMap(side =>
     ["effect", "soundPreset", "volume", "durationMs", "placement"].map(field => side + "." + field))];
   // Keep the 1.0/1.1 uploaded file in place as the buy clip.
   const clipKeys = { buy: "clip", sell: "sellClip" };
@@ -71,6 +73,9 @@ const PulseSettings = (() => {
     result.glowMinK = Number.isFinite(stored.glowMinK) && stored.glowMinK > 0
       ? Math.max(.001, Math.min(1000000, Math.round(stored.glowMinK * 1000) / 1000)) : 21;
     result.devPlacement = placement(stored.devPlacement, devHome);
+    result.volumePlacement = placement(stored.volumePlacement, volumeHome);
+    result.volumeColor = typeof stored.volumeColor === "string" && /^#[a-f\d]{6}$/i.test(stored.volumeColor)
+      ? stored.volumeColor.toLowerCase() : defaultVolumeColor;
     for (const key of Object.keys(shared)) {
       const value = stored[key] ?? legacy[key];
       if (typeof value === "boolean") result[key] = value;
@@ -127,5 +132,5 @@ const PulseSettings = (() => {
     });
   }
 
-  return { languages, cardText, sides, keys, clipKeys, effects, sounds, version, devCatalog, presetGroup, meterStyles, read, fromPulse, soundChoice, watch, walletKey, muted, zoom, placement, devHome };
+  return { languages, cardText, sides, keys, clipKeys, effects, sounds, version, devCatalog, presetGroup, meterStyles, read, fromPulse, soundChoice, watch, walletKey, muted, zoom, placement, devHome, volumeHome, defaultVolumeColor };
 })();

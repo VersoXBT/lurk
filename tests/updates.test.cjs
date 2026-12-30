@@ -12,12 +12,12 @@ function release(v) {
     assets: [{ name: "lurk-public-" + v + ".zip", state: "uploaded", size: 12 }] };
 }
 
-function fixture(automaticChecks = true, platform = "public") {
+function fixture(automaticChecks = true, platform = "public", installed = "1.9.9") {
   const local = { automaticChecks };
   const ctx = { count: 0, release: release("1.12.0"), badge: "" };
   const runtime = {
     id: "demo",
-    getManifest: () => ({ version: "1.9.9", sidebar_action: platform === "opera" ? {} : undefined }),
+    getManifest: () => ({ version: installed, sidebar_action: platform === "opera" ? {} : undefined }),
     getURL: p => (platform === "firefox" ? "moz" : "chrome") + "-extension://demo/" + p,
     onStartup: { addListener: f => ctx.startup = f },
     onMessage: { addListener: f => ctx.listener = f }
@@ -42,6 +42,22 @@ function fixture(automaticChecks = true, platform = "public") {
   ctx.storage = local;
   return ctx;
 }
+
+test("all targets prompt 1.25.2 to upgrade and show no notice on the current build", async () => {
+  const {version} = require("../extension/manifest.json");
+  assert.notEqual(version, "1.25.2");
+  const platforms = ["public", "opera", "firefox"];
+  const current = release(version);
+  current.assets = platforms.map(target => ({ name: `lurk-${target}-${version}.zip`, size: 1, state: "uploaded" }));
+  for (const platform of platforms) {
+    for (const installed of ["1.25.2", version]) {
+      const f = fixture(true, platform, installed);
+      f.release = current;
+      assert.equal((await f.check()).available, installed === version ? "" : version);
+      assert.equal(f.badge, installed === version ? "" : "↑");
+    }
+  }
+});
 
 test("single fixed GET, numeric comparison, simultaneous callers and 24-hour cache", async () => {
   const f = fixture();

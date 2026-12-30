@@ -71,6 +71,7 @@ const PulseCards = (() => {
   function showDev(card) {
     const reading = watchingDev && card.id && balances.get(card.column + ":" + card.id);
     if (reading || card.meter) PulseDevMeter.render(card, reading, settings);
+    showVolume(card, reading?.volume);
   }
 
   function bindDevelopers(port) {
@@ -91,10 +92,15 @@ const PulseCards = (() => {
       const next = new Map();
       for (const row of rows) {
         if (!Array.isArray(row)) continue;
-        const [key, dev, value, sides = null, valid = true] = row;
+        const [key, dev, value, sides = null, valid = true, volume] = row;
+        const share = volume?.share ?? 0, usd = volume?.usd ?? 0;
+        const gross = Number.isFinite(share) && share >= 0 && share <= 1 + 1e-9 &&
+          Number.isFinite(usd) && usd >= 0 && (share || usd) ? { share: Math.min(1, share), usd } : null;
         if (typeof key === "string" && key.length < 90 && typeof dev === "string" &&
             dev.length <= 64 && (value === null || Number.isFinite(value) && value >= 0) &&
-            (sides === null || Number.isFinite(sides) && sides >= 0)) next.set(key, { dev, value, sides, valid: !!valid });
+            (sides === null || Number.isFinite(sides) && sides >= 0)) {
+          next.set(key, { dev, value, sides, valid: !!valid, volume: gross });
+        }
       }
       const old = balances;
       balances = next;
@@ -102,34 +108,38 @@ const PulseCards = (() => {
         const key = card.column + ":" + card.id;
         const a = next.get(key), b = old.get(key);
         if (a?.dev !== b?.dev || a?.value !== b?.value || a?.sides !== b?.sides || a?.valid !== b?.valid) showDev(card);
+        else if (a?.volume?.share !== b?.volume?.share || a?.volume?.usd !== b?.volume?.usd) showVolume(card, a?.volume);
       }
     });
-    if (watchingDev) port.dispatchEvent(new CustomEvent("watch-dev", { detail: "on" }));
+    if (watchingDev) port.dispatchEvent(new CustomEvent("watch-dev", { detail: devState }));
     syncSideCards();
   }
 
   function watchDevelopers(mode) {
     if (devState === mode) return;
     devState = mode;
-    const on = mode === "on";
+    const on = mode === "on" || mode === "meters";
     watchingDev = on;
     mountedChanged = true;
     if (!on) {
       balances.clear();
-      for (const card of cards.values()) if (card.meter) PulseDevMeter.destroy(card);
+      for (const card of cards.values()) {
+        if (card.meter) PulseDevMeter.destroy(card);
+        if (card.real) dropVolume(card);
+      }
     }
     devPort?.dispatchEvent(new CustomEvent("watch-dev", { detail: mode }));
     if (on && active) schedule();
   }
 
-  function readDisplay(node) {
+  function readDisplay(node, metric = "marketCap") {
     let result;
     function receive(event) {
       if (typeof event.detail !== "string" || event.detail.length > 2000) return;
       try { result = JSON.parse(event.detail); } catch { /* use the visible fields */ }
     }
     node.addEventListener("pulse-signals:card-info", receive, { once: true });
-    node.dispatchEvent(new Event("pulse-signals:card-read"));
+    node.dispatchEvent(new CustomEvent("pulse-signals:card-read", { detail: metric }));
     node.removeEventListener("pulse-signals:card-info", receive);
     return result;
   }
@@ -317,6 +327,181 @@ const PulseCards = (() => {
     return dollars >= floor;
   }
 
+  // Only rows with a confirmed trade history observe the V metric. Pulse
+  // reuses its text nodes and can change the USD conversion without a swap.
+  const volumes = new Set();
+  let volumeFrame = 0;
+  const vLabel = /^\s*(?:V|Vol\.?|Volume)\s*:?\s*(?:\$|—|$)/i;
+  const vNumber = /^(?:Volume|Vol\.?|V):?\$([\d.,]+)([KMB](?!C))?/i;
+
+  function volumeNode(row) {
+    const known = row.querySelector('[data-metric="volume"],[data-volume-usd]');
+    if (known) return known;
+    const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walker.nextNode());) {
+      if (!vLabel.test(node.data)) continue;
+      let el = node.parentElement;
+      for (let i = 0; el && el !== row && i < 4; i++, el = el.parentElement) {
+        const value = el.textContent.replace(/\s/g, "");
+        if (vNumber.test(value) || /^(?:Volume|Vol\.?|V):?—/i.test(value)) return el;
+      }
+    }
+  }
+
+  function volumeText(node, gross) {
+    const exact = readDisplay(node, "volume");
+    if (exact === false) return ""; // Axiom is showing unpriced quote units.
+    let dollars = exact ?? Number(node.dataset.volumeUsd);
+    if (!Number.isFinite(dollars)) {
+      const text = node.textContent.replace(/\s/g, "");
+      const match = vNumber.exec(text) || node.dataset.metric === "volume" && /^\$([\d.,]+)([KMB]?)/i.exec(text);
+      if (!match) return "";
+      const num = match[1].replace(/,(?=\d{3}(?:[.,]|$))/g, "").replace(",", ".");
+      dollars = Number(num) * ({ K: 1e3, M: 1e6, B: 1e9 }[match[2]?.toUpperCase()] || 1);
+    }
+    if (!(dollars > 0)) return "";
+    const net = dollars * (1 - gross.share) - gross.usd;
+    if (!Number.isFinite(net) || net < -0.005) return "";
+    const [unit, suffix] = net >= 1e9 ? [1e9, "B"] : net >= 1e6 ? [1e6, "M"] :
+      net >= 1e3 ? [1e3, "K"] : [1, ""];
+    return "$" + Number((Math.max(0, net) / unit).toFixed(unit > 1 || net < 10 ? 2 : 0)) + suffix;
+  }
+
+  function positionVolume(card) {
+    const { row, real } = card;
+    const box = row.getBoundingClientRect(), top = box.top + row.clientTop;
+    const header = real.node === row ? null : real.node.getBoundingClientRect();
+    if (!box.width || !box.height || header && (!header.width || !header.height)) return;
+    const p = real.placement, home = PulseSettings.volumeHome;
+    if (p.x !== home.x || p.y !== home.y || p.scale !== home.scale) {
+      // Same center and normalized travel as the popup's drag controls.
+      const w = row.clientWidth, h = row.clientHeight;
+      const scale = Math.min(p.scale / 100, (w - 12) / real.el.offsetWidth, (h - 6) / real.el.offsetHeight);
+      if (!(scale > 0)) return;
+      const hw = real.el.offsetWidth * scale / 2, hh = real.el.offsetHeight * scale / 2;
+      let cx = w / 2 + p.x * Math.max(0, w / 2 - hw - 6);
+      let cy = h / 2 + p.y * Math.max(0, h / 2 - hh - 3);
+      for (const el of row.querySelectorAll("button,[role=button],[data-pulse-row-actions]")) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || r.width > w * .6 || r.right < box.right - 55) continue;
+        const x = r.left - box.left - row.clientLeft - 4, y = r.top - top - 3;
+        if (cx + hw <= x || cy + hh <= y || cy - hh >= y + r.height + 6) continue;
+        if (y >= 2 * hh + 3) cy = y - hh;
+        else if (x >= 2 * hw + 6) cx = x - hw;
+        else return;
+      }
+      return { x: cx, y: cy, scale };
+    }
+    const left = box.right - row.clientLeft - 14 - real.el.offsetWidth;
+    const y = Math.round(Math.max(top + row.clientHeight * .43, (header?.bottom ?? top) + 10));
+    if (left < box.left + box.width * .5 || y + 9 > box.bottom) return;
+    // Skip dense layouts with an occupied second line, including a moved meter.
+    const touches = r => r.width && r.height && r.right > left - 3 && r.bottom > y - 9 && r.top < y + 9;
+    for (const el of row.querySelectorAll("button,[role=button],[data-apfx-dev],[data-apfx-sides]")) {
+      if (!el.contains(real.node) && touches(el.getBoundingClientRect())) return;
+    }
+    const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let text; (text = walker.nextNode());) {
+      if (!text.data.trim() || text.parentElement.closest("[data-apfx-real-v],[data-apfx-overlay]")) continue;
+      range.selectNodeContents(text);
+      if (touches(range.getBoundingClientRect())) return;
+    }
+    return { y: y - top };
+  }
+
+  function paintVolumes() {
+    volumeFrame = 0;
+    const changes = [];
+    for (const card of volumes) {
+      const v = card.real;
+      if (!v?.node?.isConnected || !v.el.isConnected || card.row.getAttribute(rowAttr) !== card.address) continue;
+      const text = card.testLabel ? "$5.6K" : volumeText(v.node, v.gross);
+      if (v.layout) v.position = positionVolume(card);
+      v.layout = false;
+      changes.push([v, text]);
+    }
+    volumes.clear();
+    for (const [v, text] of changes) {
+      if (text !== v.text) v.number.textContent = v.text = text;
+      if (v.position && v.previous !== v.position) {
+        const { x, y, scale } = v.position;
+        v.el.style.top = y + "px";
+        v.el.style.left = x == null ? "" : x + "px";
+        v.el.style.transform = x == null ? "" : "translate(-50%, -50%) scale(" + scale + ")";
+        v.el.toggleAttribute("data-apfx-real-manual", x != null);
+        v.previous = v.position;
+      }
+      const visible = !!text && !!v.position;
+      if (visible !== v.visible) {
+        v.el.style.visibility = visible ? "visible" : "hidden";
+        v.visible = visible;
+      }
+    }
+  }
+
+  function queueVolume(card, layout = false) {
+    if (!card.real?.node) return;
+    card.real.layout ||= layout;
+    volumes.add(card);
+    if (!volumeFrame) volumeFrame = requestAnimationFrame(paintVolumes);
+  }
+
+  function dropVolume(card) {
+    const v = card.real;
+    if (!v) return;
+    card.real = null;
+    volumes.delete(card);
+    v.resize.disconnect();
+    v.observe.disconnect();
+    v.el.remove();
+  }
+
+  let volumeDrag;
+  function styleVolume(card, options) {
+    const v = card.real;
+    const p = volumeDrag || options.volumePlacement;
+    if (v.placement?.x !== p.x || v.placement?.y !== p.y || v.placement?.scale !== p.scale) {
+      v.placement = p;
+      queueVolume(card, true);
+    }
+    if (v.color !== options.volumeColor) {
+      v.color = options.volumeColor;
+      v.number.style.color = v.color;
+    }
+  }
+
+  function showVolume(card, gross, options = settings) {
+    if (!card.testLabel && (!gross || !options.realVolume)) return dropVolume(card);
+    let v = card.real;
+    if (!v) {
+      const el = document.createElement("span"), number = document.createElement("b");
+      el.setAttribute("data-apfx-real-v", "");
+      if (card.testLabel) el.dataset.apfxRealTest = card.testLabel;
+      el.append("Real V: ", number);
+      const resize = new ResizeObserver(() => queueVolume(card, true));
+      const observe = new MutationObserver(() => queueVolume(card));
+      v = card.real = { el, number, resize, observe };
+      resize.observe(card.row);
+      resize.observe(el);
+    }
+    v.gross = gross;
+    styleVolume(card, options);
+    if (!v.node || !card.row.contains(v.node)) {
+      v.observe.disconnect();
+      if (v.node) v.resize.unobserve(v.node);
+      v.node = volumeNode(card.row) || (card.testLabel ? card.row : null);
+      v.el.style.visibility = "hidden";
+      v.visible = false;
+      if (!v.node) return;
+      if (!card.testLabel) v.observe.observe(v.node, { characterData: true, childList: true, subtree: true, attributeFilter: ["data-volume-usd"] });
+      v.resize.observe(v.node);
+      v.layout = true;
+    }
+    if (v.el.parentElement !== card.row) card.row.append(v.el);
+    queueVolume(card);
+  }
+
   function positionMarks() {
     resizeFrame = 0;
     const offsets = [];
@@ -490,6 +675,7 @@ const PulseCards = (() => {
     cards.delete(card.row);
     dirty.delete(card);
     if (card.meter) PulseDevMeter.destroy(card);
+    dropVolume(card);
     clearTimeout(card.expiry);
     card.glow?.remove();
     dropMark(card);
@@ -625,7 +811,7 @@ const PulseCards = (() => {
         if (change.type !== "characterData") column.changed = true;
         continue;
       }
-      if (target.closest("[data-apfx-mark],[data-apfx-glow],[data-apfx-overlay],[data-apfx-dev],[data-apfx-sides]")) continue;
+      if (target.closest("[data-apfx-mark],[data-apfx-glow],[data-apfx-overlay],[data-apfx-dev],[data-apfx-sides],[data-apfx-real-v]")) continue;
       if (change.attributeName === "href" && !target.matches(postSelector) && !card.post) continue;
       const metadataChange = change.type === "attributes" && change.attributeName !== "data-market-cap-usd";
       const replaced = card.mark && (!row.contains(card.mark) || card.image && !row.contains(card.image) ||
@@ -633,6 +819,9 @@ const PulseCards = (() => {
       const imageMounted = card.mark && !card.image && change.type === "childList" && tokenImage(row);
       let chipChange = false;
       if (change.type === "childList") {
+        const v = card.real;
+        if (v && (!v.node || !row.contains(v.node) || !row.contains(v.el))) showVolume(card, v.gross);
+        else if (v && target === row) queueVolume(card, true);
         const meter = card.meter;
         if (meter) {
           if (!row.contains(meter.el) || meter.sideEl && !row.contains(meter.sideEl)) showDev(card);
@@ -716,6 +905,8 @@ const PulseCards = (() => {
     clearTimeout(discoverTimer);
     clearTimeout(flushTimer);
     cancelAnimationFrame(resizeFrame);
+    cancelAnimationFrame(volumeFrame);
+    volumeFrame = 0;
     resizeFrame = flushTimer = 0;
     for (const column of board.values()) {
       column.observer.disconnect();
@@ -729,8 +920,9 @@ const PulseCards = (() => {
   function configure(options, pulse, selected, hold) {
     const old = settings;
     settings = options;
-    const meters = options?.enabled && options.devMeter;
-    watchDevelopers(meters && pulse && !document.hidden ? "on" : meters && hold ? "park" : "off");
+    const meters = options?.enabled && (options.devMeter || options.realVolume);
+    const mode = options?.realVolume ? "on" : "meters";
+    watchDevelopers(meters && pulse && !document.hidden ? mode : meters && hold ? "park" : "off");
     const visibleSignals = watchingDev || options?.migrationGlow || options?.migrationSound && options?.sound;
     if (!pulse || !options?.enabled || !(options.markLaunches || !document.hidden && visibleSignals)) {
       if (active) stop();
@@ -784,8 +976,14 @@ const PulseCards = (() => {
       if (!card.meter) continue;
       card.meter.placement = placement || settings.devPlacement;
       PulseDevMeter.move(card.meter);
+      queueVolume(card, true);
     }
   }
 
-  return { configure, bindDevelopers, previewPlacement };
+  function previewVolume(placement) {
+    volumeDrag = placement;
+    for (const card of cards.values()) if (card.real) styleVolume(card, settings);
+  }
+
+  return { configure, bindDevelopers, previewPlacement, previewVolume, showVolume, dropVolume };
 })();

@@ -77,14 +77,30 @@
 
   // When the UI rounds both $20,999 and $21,001 to $21K, use the number
   // supplied to MetricDisplay. The surrounding volume metric has a different key.
-  function exactCap(label, row) {
-    for (let node = label, i = 0; node && node !== row && i < 9; node = node.parentElement, i++) {
-      const children = displayProps(node)?.children;
-      if (!children) continue;
-      for (const child of Array.isArray(children) ? children : [children]) {
-        const p = child?.props;
-        if (p?.metric === "marketCap" && !p.unpricedQuoteTicker && Number.isFinite(p.value)) return p.value;
+  function exactMetric(label, row, metric) {
+    // Compact layouts wrap the metric siblings in an array or a Fragment.
+    // Keep the walk bounded to the nearby display elements.
+    let budget = 64;
+    function find(children, depth) {
+      if (children == null || depth > 3 || --budget < 0) return;
+      if (Array.isArray(children)) {
+        for (const child of children) {
+          if (budget < 0) break;
+          const value = find(child, depth + 1);
+          if (value !== undefined) return value;
+        }
+        return;
       }
+      const p = children.props;
+      if (p?.metric === metric) {
+        if (p.unpricedQuoteTicker != null) return false;
+        if (Number.isFinite(p.value)) return p.value;
+      }
+      if (typeof children.type === "symbol") return find(p?.children, depth + 1);
+    }
+    for (let node = label, i = 0; node && node !== row && i < 9; node = node.parentElement, i++) {
+      const value = find(displayProps(node)?.children, 0);
+      if (value !== undefined) return value;
     }
   }
 
@@ -92,7 +108,8 @@
     if (!(event.target instanceof Element) || !/\/pulse\/?$/i.test(location.pathname)) return;
     const row = event.target.closest(rowSelector);
     if (!row || !row.closest('[data-perf-id^="pulse-"]')) return;
-    const value = event.target === row ? describe(row) : exactCap(event.target, row);
+    const value = event.target === row ? describe(row) :
+      exactMetric(event.target, row, event.detail === "volume" ? "volume" : "marketCap");
     if (value != null) event.target.dispatchEvent(new CustomEvent("pulse-signals:card-info", {
       detail: JSON.stringify(value)
     }));

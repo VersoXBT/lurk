@@ -1105,6 +1105,152 @@
       "name": "766-side[1]",
       "emoji": "🔹",
       "parent": "766TDMP8XtorMyNWXKNh2ZvPx7EBcghz4XpdevuxEw4J"
+    },
+    {
+      "chain": "sol",
+      "address": "3wGnhVooZB3QVCJ9BEVtgo3ToPpMeJtmcMXN8wZjtqQF",
+      "name": "Mikol",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "28U7RcqyuF7oHzQhhF7x7NwHD1ySgMALHhKpedHnyx28",
+      "name": "tuff dev",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "283G9wcDKWACU2TAN3CWxafQezVGRzC8bXd89haZ7Ntd",
+      "name": "tuff dev-side[1]",
+      "emoji": "🔹",
+      "parent": "28U7RcqyuF7oHzQhhF7x7NwHD1ySgMALHhKpedHnyx28"
+    },
+    {
+      "chain": "sol",
+      "address": "28HwZvVfztZ2eZpHtgMAYs654RD8Vwt9znDQ69kDC2K2",
+      "name": "tuff dev-side[2]",
+      "emoji": "🔹",
+      "parent": "28U7RcqyuF7oHzQhhF7x7NwHD1ySgMALHhKpedHnyx28"
+    },
+    {
+      "chain": "sol",
+      "address": "Ce8xX6ixypbvDauod3mTGwxowbDpqurpha3rqANpVaTM",
+      "name": "ce8x",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "4vEhV2C2hiLYPywVofQXsxgbqxMJWu9wN3mKSBGTJxaK",
+      "name": "ce8x-side[1]",
+      "emoji": "🔹",
+      "parent": "Ce8xX6ixypbvDauod3mTGwxowbDpqurpha3rqANpVaTM"
+    },
+    {
+      "chain": "sol",
+      "address": "GS73TtCSbjhBLr9MNWeZ5A1cwowecYx3TWrdvUEYLLYu",
+      "name": "ce8x-side[2]",
+      "emoji": "🔹",
+      "parent": "Ce8xX6ixypbvDauod3mTGwxowbDpqurpha3rqANpVaTM"
+    },
+    {
+      "chain": "sol",
+      "address": "CXbHhG9dbZaEnN4SE5KaWgcZNmK2oAuNuucNpFY1iZuJ",
+      "name": "ce8x-side[3]",
+      "emoji": "🔹",
+      "parent": "Ce8xX6ixypbvDauod3mTGwxowbDpqurpha3rqANpVaTM"
+    },
+    {
+      "chain": "sol",
+      "address": "9rDMVCH7mQ9N2PkyHw8KT8wraMhF8tyMz9R631yyL1df",
+      "name": "9rDM",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "6XjBE41Uam4X8XRDifypskdCa7mpQnibcTf4T6zWeeyX",
+      "name": "9rDM-side[1]",
+      "emoji": "🔹",
+      "parent": "9rDMVCH7mQ9N2PkyHw8KT8wraMhF8tyMz9R631yyL1df"
+    },
+    {
+      "chain": "sol",
+      "address": "6ezXrPACYyUUDDMhCMRfie9iKecGV6TKEFR2TwaYEqY1",
+      "name": "9rDM-side[2]",
+      "emoji": "🔹",
+      "parent": "9rDMVCH7mQ9N2PkyHw8KT8wraMhF8tyMz9R631yyL1df"
+    },
+    {
+      "chain": "sol",
+      "address": "CkbgQwzrG5WmXtRv9HEXYQk4oGPTQESqacY6WjqGerHB",
+      "name": "9rDM-side[3]",
+      "emoji": "🔹",
+      "parent": "9rDMVCH7mQ9N2PkyHw8KT8wraMhF8tyMz9R631yyL1df"
+    },
+    {
+      "chain": "sol",
+      "address": "2GBkFfJwjMkFTNvng4eUKgGi2reR7MxcPVWye8ai8pvU",
+      "name": "Washywash",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "2e7HgJyzpbJxVvLEiWXPd34hnULfu8rU3gfLUtKXXu6r",
+      "name": "Washywash-side[1]",
+      "emoji": "🔹",
+      "parent": "2GBkFfJwjMkFTNvng4eUKgGi2reR7MxcPVWye8ai8pvU"
+    },
+    {
+      "chain": "sol",
+      "address": "99fyGfuYnCRNkxzGpzxVZEztdQfFnd1WbgvLGBzUgrY9",
+      "name": "Washywash-side[2]",
+      "emoji": "🔹",
+      "parent": "2GBkFfJwjMkFTNvng4eUKgGi2reR7MxcPVWye8ai8pvU"
+    },
+    {
+      "chain": "sol",
+      "address": "FYWCorrcXpdRm2DX9KnoBmEar4tK6hPKJDLVYdvZJbff",
+      "name": "Washywash-side[3]",
+      "emoji": "🔹",
+      "parent": "2GBkFfJwjMkFTNvng4eUKgGi2reR7MxcPVWye8ai8pvU"
+    },
+    {
+      "chain": "sol",
+      "address": "HcUxjdTx5JkyGm2KtbuECErxBzyoCFNBbm36WoPs9Xx1",
+      "name": "Washywash-side[4]",
+      "emoji": "🔹",
+      "parent": "2GBkFfJwjMkFTNvng4eUKgGi2reR7MxcPVWye8ai8pvU"
+    },
+    {
+      "chain": "sol",
+      "address": "CXoUJHtBGnuNR6zJ3zm8nTnNzCwXxFViXh29d1kTJQmK",
+      "name": "buyncry",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "23qkpvizekhMNbvHpCXLfBeFzjHuKdaPZj2HpTMsczsM",
+      "name": "buyncry-side[1]",
+      "emoji": "🔹",
+      "parent": "CXoUJHtBGnuNR6zJ3zm8nTnNzCwXxFViXh29d1kTJQmK"
+    },
+    {
+      "chain": "sol",
+      "address": "5uAL7ZniYaJJMMUcx4rvBPMEoH886XBiqjrJaAbEm7rM",
+      "name": "buyncry-side[2]",
+      "emoji": "🔹",
+      "parent": "CXoUJHtBGnuNR6zJ3zm8nTnNzCwXxFViXh29d1kTJQmK"
+    },
+    {
+      "chain": "sol",
+      "address": "FaJxvj5rCHhm6PukLf4QnWrw31gQ9Z2hsuzacW8QyrQ5",
+      "name": "fajx",
+      "emoji": "🛠️"
+    },
+    {
+      "chain": "sol",
+      "address": "DRY2uEb6niBnbyN9kUv3HMiDAZKZ4jhjbJDLJv5jna47",
+      "name": "essensepnl",
+      "emoji": "🛠️"
     }
   ]
 }

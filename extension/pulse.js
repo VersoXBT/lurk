@@ -123,6 +123,7 @@
     // until the user reloads the extension from the update prompt.
     if (typeof PulseCards !== "undefined") PulseCards.configure(settings, pulse, chains, hold);
     if (meterRun && (next !== route || document.hidden || !settings?.devMeter || running && !settings.enabled)) stopMeterTest();
+    if (next !== route || document.hidden || !settings?.realVolume || running && !settings.enabled) stopVolumeTest();
     if (next === route && running === active && parked === hold) return;
     route = next;
     running = active;
@@ -361,10 +362,71 @@
     requestAnimationFrame(run.report);
   }
 
+  // Sample amounts never enter the trade ledger. A real reading or a
+  // recycled card always wins, including during an editor drag.
+  const liveVolume = "[data-apfx-real-v]:not([data-apfx-real-test])";
+  let volumeRun, volumeReset;
+  function stopVolumeTest() {
+    if (volumeReset) {
+      clearTimeout(volumeReset);
+      volumeReset = 0;
+      PulseCards.previewVolume();
+    }
+    if (!volumeRun) return;
+    clearTimeout(volumeRun.end);
+    volumeRun.watch.disconnect();
+    for (const owner of volumeRun.items.values()) PulseCards.dropVolume(owner);
+    volumeRun = null;
+  }
+
+  function drawVolumeTest(options) {
+    const run = volumeRun;
+    if (!run) return;
+    for (const [row, owner] of run.items) {
+      if (!row.isConnected || row.getAttribute(rowAttr) !== owner.address || row.querySelector(liveVolume)) {
+        PulseCards.dropVolume(owner);
+        run.items.delete(row);
+      } else PulseCards.showVolume(owner, null, options);
+    }
+  }
+
+  function startVolumeTest(options, transient = false) {
+    const run = volumeRun = { items: new Map(), transient, until: Date.now() + 10000 };
+    run.watch = new MutationObserver(records => {
+      for (const { target } of records) {
+        const owner = run.items.get(target);
+        if (!owner || target.isConnected && target.getAttribute(rowAttr) === owner.address &&
+            !target.querySelector(liveVolume) && owner.real?.el.isConnected) continue;
+        PulseCards.dropVolume(owner);
+        run.items.delete(target);
+      }
+    });
+    for (const row of testTargets(row => addresses.sol.test(row.getAttribute(rowAttr)) && !row.querySelector(liveVolume))) {
+      run.items.set(row, { row, address: row.getAttribute(rowAttr), testLabel: PulseSettings.cardText(options.language, "test") });
+      run.watch.observe(row, { attributes: true, attributeFilter: [rowAttr], childList: true });
+    }
+    drawVolumeTest(options);
+    if (!transient) run.end = setTimeout(stopVolumeTest, 10000);
+    return run;
+  }
+
   // Preview gestures are silent. A real fill or a recycled row wins immediately.
   let layoutReset;
   function previewLayout({ target, placement, done }) {
     if (!settings || !onPulse() || document.hidden) return;
+    if (target === "volume" && settings.realVolume) {
+      PulseCards.previewVolume(PulseSettings.placement(placement, PulseSettings.volumeHome));
+      if (!volumeRun) startVolumeTest(settings, true);
+      else drawVolumeTest(settings);
+      clearTimeout(volumeReset);
+      volumeReset = setTimeout(() => {
+        volumeReset = 0;
+        PulseCards.previewVolume();
+        if (volumeRun?.transient) stopVolumeTest();
+        else drawVolumeTest(settings);
+      }, done ? 1800 : 3500);
+      return;
+    }
     if (target === "meter" && settings.devMeter) {
       const next = PulseSettings.placement(placement, PulseSettings.devHome);
       const options = { ...settings, devPlacement: next };
@@ -521,6 +583,7 @@
   });
   document.addEventListener("pulse-signals:session", () => {
     stopMeterTest();
+    stopVolumeTest();
     accountEpoch++;
     forgetView();
     pending.clear();
@@ -555,6 +618,10 @@
         info.meterUntil = meterRun.until;
         info.meterCount = meterRun.items.size;
       }
+      if (volumeRun && !volumeRun.transient) {
+        info.volumeUntil = volumeRun.until;
+        info.volumeCount = volumeRun.items.size;
+      }
       if (message.resume && popupView?.expires > Date.now() && sender.url === api.runtime.getURL("popup.html")) {
         info.walletTop = popupView.top;
         info.kolExpanded = popupView.expanded;
@@ -570,6 +637,23 @@
       previewLayout(message);
       reply(true);
       return;
+    }
+    if (message?.type === "apfx-volume-test") {
+      if (message.version !== PulseSettings.version) { reply({ stale: true }); return; }
+      const stopped = !!volumeRun && !volumeRun.transient;
+      stopVolumeTest();
+      const pulse = onPulse() && !document.hidden;
+      if (stopped || !pulse) {
+        reply({ pulse, stopped, count: 0, version: PulseSettings.version });
+        return;
+      }
+      const run = startVolumeTest(PulseSettings.read(message.preview));
+      requestAnimationFrame(() => {
+        const count = [...run.items.values()].filter(owner => owner.real?.visible).length;
+        if (!count && volumeRun === run) stopVolumeTest();
+        reply({ pulse, count, volumeUntil: count ? run.until : 0, version: PulseSettings.version });
+      });
+      return true;
     }
     if (message?.type === "apfx-meter-test") {
       if (message.version !== PulseSettings.version) { reply({ stale: true }); return; }
@@ -596,6 +680,7 @@
     }
     settings = PulseSettings.read(saved);
     reconcile();
+    if (volumeRun && changes.some(key => ["volumePlacement", "volumeColor"].includes(key))) drawVolumeTest(settings);
     if (meterRun && changes.some(key => ["devPlacement", "devStyle", "fullMotion"].includes(key))) {
       meterRun.options = settings;
       drawMeterTest(meterRun);

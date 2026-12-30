@@ -169,6 +169,8 @@ test("deployer updates preserve the previous receipt order and all explicit link
   assert.equal(prefix, "226162f34b0bcfdb6f4763038e09d6cd" + "1c9502aff820853d18ca9942b6bee44b");
   const preview = createHash("sha256").update(JSON.stringify(entries.slice(0, 145))).digest("hex");
   assert.equal(preview, "40e62330aa0e6210cd0e3793948df2c4" + "23ffe5a73f0b647c00c9c86660d3039f");
+  const stable = createHash("sha256").update(JSON.stringify(entries.slice(0, 164))).digest("hex");
+  assert.equal(stable, "035c5449b3902bdd47f15123019dc609" + "c01e370be55dcce568a02961d5a3df16");
   const roots = new Map();
   const alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
   for (const row of entries) {
@@ -191,6 +193,7 @@ test("deployer updates preserve the previous receipt order and all explicit link
   }
   assert.equal(roots.size, Number(mains));
   assert.ok(Number(sides) <= 256);
+  assert.ok(JSON.stringify(entries.filter(r => r.parent).map(r => [r.address, r.parent])).length <= 32000);
 });
 
 function previousBatch(prefix, preset = "kol", personal = 0) {

@@ -281,7 +281,7 @@ def menu_checks(b, pulse, menu):
     click("wallets-tab")
     b.until(menu, 'document.querySelector("#status")?.dataset.state === "ok"')
     b.until(menu, 'document.querySelector("#personal-wallets")?.innerText.includes("Fixture")')
-    for preset, count in (("kol", 369), ("dev", 164)):
+    for preset, count in (("kol", 369), ("dev", 186)):
         b.until(menu, f'!document.getElementById("{preset}-action").disabled')
         click(preset + "-action")
         b.until(menu, f'document.getElementById("{preset}-confirm").innerText === "Add {count} wallets"')

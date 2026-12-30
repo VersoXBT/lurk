@@ -79,9 +79,9 @@ def check(page, url):
         expect(link).to_have_text("Vibed by @0xVerso")
     expect(page.locator("#zip")).to_have_attribute(
         "href", "https://github.com/VersoXBT/lurk#install")
-    expect(page.locator(".preview-link")).to_have_text("v1.25.2")
+    expect(page.locator(".preview-link")).to_have_text("v1.3")
     expect(page.locator(".preview-link")).to_have_attribute(
-        "href", "https://github.com/VersoXBT/lurk/releases/tag/v1.25.2")
+        "href", "https://github.com/VersoXBT/lurk/releases/tag/v1.30.0")
     expect(page.locator(".browser-note a")).to_have_attribute(
         "href", "https://github.com/VersoXBT/lurk#install-with-an-agent")
     assert page.locator('a[href^="#"]').evaluate_all(
@@ -95,7 +95,22 @@ def check(page, url):
     expect(page.locator("#rows .token-list")).to_have_count(1)
     expect(page.locator(".market-head h3")).to_have_text("New Pairs")
     expect(page.locator("#rows [data-apfx-dev=flow] .apfx-d-number")).to_have_text("100%")
-    expect(page.locator("#preview")).to_contain_text("45 deployer wallets")
+    measured = page.locator(".token:has(.positions)")
+    real_v = measured.locator("[data-apfx-real-v]")
+    expect(page.locator("#rows [data-apfx-real-v]")).to_have_count(1)
+    expect(real_v).to_have_text("Real V: $5.6K")
+    expect(measured.locator(".market strong")).to_have_text("$8K")
+    expect(page.locator("#volume-ticker")).to_have_text("DRIFT")
+    expect(page.locator(".volume-math b")).to_have_text(["$8,000", "$1,400", "$1,000", "$5,600"])
+    show_volume = page.locator("#show-real-v")
+    show_volume.click()
+    expect(show_volume).to_have_attribute("aria-checked", "false")
+    expect(real_v).to_be_hidden()
+    expect(measured.locator("[data-apfx-dev]")).to_be_visible()
+    show_volume.press("Space")
+    expect(show_volume).to_have_attribute("aria-checked", "true")
+    expect(real_v).to_be_visible()
+    expect(page.locator("#preview")).to_contain_text("53 deployer wallets")
     for style in ["pulse","steps","flow"]:
         page.locator(f".meter-modes [data-style={style}]").click()
         expect(page.locator("#rows [data-apfx-dev]")).to_have_attribute("data-apfx-dev",style)
@@ -103,19 +118,30 @@ def check(page, url):
     assert not any(t in page.locator("body").inner_text() for t in ["Base","Final Stretch","Migrated","Reading a token card","Developer"])
     expect(page.locator(".chart")).to_have_count(0)
     expect(page.locator("#rows [data-apfx-sides=flow]").first).to_be_visible()
-    for width, height in [(1366, 768), (1280, 720), (912, 768), (390, 844)]:
+    for width, height in [(1366, 768), (1280, 720), (912, 768), (390, 844), (320, 900)]:
         page.set_viewport_size({"width": width, "height": height})
         expect(button).to_be_in_viewport(ratio=0.99)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.locator(".token").evaluate_all("""rows => rows.every(row => {
           const frame = row.getBoundingClientRect();
-          return [...row.querySelectorAll('img, .pair b, .apfx-d-meter, .market')].every(el => {
+          return [...row.querySelectorAll('img, .pair b, .apfx-d-meter, .market, [data-apfx-real-v]')].every(el => {
             const box = el.getBoundingClientRect();
             return !box.width || (box.top >= frame.top && box.bottom <= frame.bottom &&
               box.left >= frame.left && box.right <= frame.right);
           });
         })""")
+        assert real_v.evaluate("""el => {
+          const box = el.getBoundingClientRect();
+          return [...el.parentElement.querySelectorAll('.market, .quick, .apfx-d-meter')].every(node => {
+            const r = node.getBoundingClientRect();
+            return box.top >= r.bottom || box.bottom <= r.top || box.left >= r.right || box.right <= r.left;
+          });
+        }"""), width
+    page.locator("#locate-volume").click()
+    expect(measured).to_be_focused()
+    expect(measured).to_be_in_viewport(ratio=0.99)
     page.set_viewport_size({"width": 1366, "height": 768})
+    page.evaluate("window.scrollTo(0, 0)")
 
     expect(page.locator(".legend")).to_contain_text("Vamped")
     expect(page.locator("#rows .thumb:has([data-apfx-mark=vamp])").first).to_have_attribute("title",re.compile("^Vamped"))
@@ -281,7 +307,7 @@ def check(page, url):
     page.locator("#find-wallet").click()
     search = page.locator("#wallet-search")
     expect(search).to_be_focused()
-    for group, size in [("devs", 164), ("kols", 369)]:
+    for group, size in [("devs", 186), ("kols", 369)]:
         folder = page.locator("#demo-" + group)
         folder.locator(".more-wallets").click()
         expect(folder.locator(".wallet-line")).to_have_count(size)
@@ -325,6 +351,30 @@ def check(page, url):
     expect(search).to_have_value("")
     expect(page.locator("#demo-devs .wallet-line")).to_have_count(3)
     print("PASS full preset lists, search, picks, side labels, source badges and reset")
+    # The first half-second has only simulated deployer and side sales.
+    # Both gross totals rise, while Real V stays unchanged.
+    measured.click()
+    expect(page.locator("#volume-ticker")).to_have_text(measured.locator(".headline b").inner_text())
+    def volumes():
+        return [int(text.replace("$", "").replace(",", "")) for text in page.locator(".volume-math b").all_inner_texts()]
+    total, deployer, linked, net = volumes()
+    page.locator("#pause").click()
+    page.wait_for_function("""before => {
+      const current = +document.getElementById("volume-total").textContent.replace(/[^0-9]/g, "");
+      if (current === before) return false;
+      document.getElementById("pause").click();
+      return true;
+    }""",arg=total)
+    total2, deployer2, linked2, net2 = volumes()
+    assert total2 > total and deployer2 > deployer and linked2 > linked
+    assert total2 - deployer2 - linked2 == net2 == net
+    page.locator("#pause").click()
+    expect(page.locator("#volume-net")).not_to_have_text(f"${net:,}")
+    page.locator("#pause").click()
+    total3, deployer3, linked3, net3 = volumes()
+    assert total3 - deployer3 - linked3 == net3 > net
+    expect(real_v).to_be_visible()
+    print("PASS Real V switch, live turnover, tracked sales, card handoff and responsive layout")
     assert not errors, errors
     expected_assets = {"glass.mp3", "bass.mp3", "whoosh.mp3", "bell.mp3", "its-over.mp3", "mc-hit.mp3"}
     expected_assets.update(f"{effect}-{side}.webp" for effect in ("spill", "scatter") for side in ("buy", "sell"))

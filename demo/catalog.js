@@ -47,7 +47,15 @@ globalThis.PulseDemoCatalog = {
     ["drill", "drill-side[1]", "drill-side[2]", "drill-side[3]", "drill-side[4]"],
     ["41H6", "41H6-side[1]", "41H6-side[2]", "41H6-side[3]", "41H6-side[4]", "41H6-side[5]"],
     ["lebomb", "lebomb-side[1]", "lebomb-side[2]", "lebomb-side[3]"],
-    ["sadwhale"]
+    ["sadwhale"],
+    ["Mikol"],
+    ["tuff dev", "tuff dev-side[1]", "tuff dev-side[2]"],
+    ["ce8x", "ce8x-side[1]", "ce8x-side[2]", "ce8x-side[3]"],
+    ["9rDM", "9rDM-side[1]", "9rDM-side[2]", "9rDM-side[3]"],
+    ["Washywash", "Washywash-side[1]", "Washywash-side[2]", "Washywash-side[3]", "Washywash-side[4]"],
+    ["buyncry", "buyncry-side[1]", "buyncry-side[2]"],
+    ["fajx"],
+    ["essensepnl"]
   ],
   kols: [
     ["Pumponomics Perps", "fomo", "⭐"],

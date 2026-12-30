@@ -25,6 +25,8 @@ The browser checks use temporary profiles and fixtures. Install the Python depen
 ```sh
 python tests/demo.py --browser BRAVE
 python tests/browser_feed.py --browser BRAVE --extension CHROMIUM_FOLDER
+python tests/browser_real_volume.py --browser BRAVE --extension CHROMIUM_FOLDER
+python tests/browser_volume_perf.py --browser BRAVE --extension CHROMIUM_FOLDER --tracked
 python tests/browser_reconnect.py --browser BRAVE --extension CHROMIUM_FOLDER
 python tests/browser_release.py --browser BRAVE --extension CHROMIUM_FOLDER
 python tests/browser_release.py --browser OPERA --extension OPERA_FOLDER
